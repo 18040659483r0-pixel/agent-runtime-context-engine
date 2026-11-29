@@ -2,6 +2,8 @@
 
 > English: [RELEASE-1.2.0.md](RELEASE-1.2.0.md) · 中文: [RELEASE-1.2.0.zh-CN.md](RELEASE-1.2.0.zh-CN.md)
 
+> **注（2026-11-29 13:4x）**：入力ラグ修正を含めてアセットを再生成しました。下記の sha256 が最終値です。
+
 > ⬇️ **ソースとダウンロード**：リリースページの下部 **Assets** にあります。
 >
 > - [macOS arm64 パッケージ](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.0/deploy-manager-1.2.0-macos-arm64.tar.gz) · [sha256](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.0/deploy-manager-1.2.0-macos-arm64.tar.gz.sha256)
@@ -11,8 +13,8 @@
 
 | アセット | プラットフォーム | SHA-256 |
 |---|---|---|
-| `deploy-manager-1.2.0-macos-arm64.tar.gz` | macOS arm64 | `9698075721c01cab458dfc9b00653385785b6488cb5c5f43844f2340fa225188` |
-| `deploy-manager-1.2.0-winx64.tar.gz` | Windows x64 | `58e62c15b308fbcc5affed6f12ea579ad0c6375581d6c7d0a6c55a695a0b0267` |
+| `deploy-manager-1.2.0-macos-arm64.tar.gz` | macOS arm64 | `24706d901ddfb61b02fe9d2867048559e2719578219595faf361755451509abb` |
+| `deploy-manager-1.2.0-winx64.tar.gz` | Windows x64 | `6f7e25a34da9590c0658e1089075382030da309a940b99d72891d82c0156ab7c` |
 
 > **⚠️ 以前の beta からアップグレードする場合**
 > コーパス / 記憶（`whitebox/workspace`）を残すには **`--update`** でインストールしてください：
