@@ -1,8 +1,9 @@
 # DEPLOY — WhiteBox 1.2.1（中文）
 
 > 🌐 [English](DEPLOY.md) · **中文** · [日本語](DEPLOY.ja.md)
+> 发布说明: [RELEASE-1.2.1.zh-CN.md](beta/RELEASE-1.2.1.zh-CN.md)
 
-> **⚠️ 从 v1.1.3 beta（或之后）部署过？** 想保留语料区（`whitebox/workspace`），安装新版必须用 **`--update`**，不要覆盖安装。`--force` 会清空整个部署目录（本版会先自动备份为带时间戳的 zip，备份失败则拒绝清空；仍建议自己再备份）。
+> **⚠️ 从任意旧 beta 升级？** 想保留语料区（`whitebox/workspace`），安装新版必须用 **`--update`**，不要覆盖安装。`--force` 会清空整个部署目录（本版会先自动备份为带时间戳的 zip，备份失败则拒绝清空；仍建议自己再备份）。
 
 从下载到跑起来，五分钟。这是部署手册，不是架构论文。
 

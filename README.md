@@ -1,6 +1,6 @@
 # Agent Runtime / WhiteBox · 1.2.1
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.1.md](RELEASE-1.2.1.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.1.md](beta/RELEASE-1.2.1.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 

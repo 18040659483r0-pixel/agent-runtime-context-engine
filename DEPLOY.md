@@ -1,8 +1,9 @@
 # DEPLOY — WhiteBox 1.2.1 (English)
 
 > 🌐 **English** · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY.ja.md)
+> Release notes: [RELEASE-1.2.1.md](beta/RELEASE-1.2.1.md)
 
-> **⚠️ Upgrading from v1.1.3 beta (or later)?** To keep your workspace (`whitebox/workspace`), install a newer beta with **`--update`** — never overwrite-install. `--force` wipes the whole install dir (this build auto-backs up an old workspace to a timestamped zip first, and refuses to wipe if the backup fails; still make your own backup).
+> **⚠️ Upgrading from any earlier beta?** To keep your workspace (`whitebox/workspace`), install a newer beta with **`--update`** — never overwrite-install. `--force` wipes the whole install dir (this build auto-backs up an old workspace to a timestamped zip first, and refuses to wipe if the backup fails; still make your own backup).
 
 Five minutes from download to a running WhiteBox. This is a deployment manual, not the architecture paper.
 

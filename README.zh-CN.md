@@ -1,6 +1,6 @@
 # Agent Runtime / WhiteBox · 1.2.1
 
-> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.1.zh-CN.md](RELEASE-1.2.1.zh-CN.md)
+> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.1.zh-CN.md](beta/RELEASE-1.2.1.zh-CN.md)
 
 **一个把「透明、节省、可审计」做成可比对读数、并且是单会话的 Agent 运行时。**
 

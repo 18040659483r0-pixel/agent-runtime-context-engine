@@ -1,6 +1,6 @@
 # Agent Runtime / WhiteBox · 1.2.1
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.1.ja.md](RELEASE-1.2.1.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.1.ja.md](beta/RELEASE-1.2.1.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
