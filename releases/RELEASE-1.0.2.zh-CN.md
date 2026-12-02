@@ -23,7 +23,7 @@ dotnet wcm.dll setup
 ./run.sh        # Windows：run.cmd
 ```
 
-部署指南：[DEPLOY.zh-CN.md](DEPLOY.zh-CN.md) · [English](DEPLOY.md) · [日本語](DEPLOY.ja.md)
+部署指南：[DEPLOY.zh-CN.md](../DEPLOY.zh-CN.md) · [English](../DEPLOY.md) · [日本語](../DEPLOY.ja.md)
 
 ## 1.0.1 之后修了什么
 

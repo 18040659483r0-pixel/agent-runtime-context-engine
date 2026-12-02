@@ -24,7 +24,7 @@ dotnet wcm.dll setup      # 第一屏：选语言
 # 安装完也可以直接敲：whitebox
 ```
 
-部署指南：[DEPLOY.zh-CN.md](DEPLOY.zh-CN.md) · [English](DEPLOY.md) · [日本語](DEPLOY.ja.md)
+部署指南：[DEPLOY.zh-CN.md](../DEPLOY.zh-CN.md) · [English](../DEPLOY.md) · [日本語](../DEPLOY.ja.md)
 
 ## 1.0.2 之后改了什么
 

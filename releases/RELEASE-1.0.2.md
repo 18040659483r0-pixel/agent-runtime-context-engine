@@ -22,7 +22,7 @@ dotnet wcm.dll setup
 ./run.sh        # Windows: run.cmd
 ```
 
-Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY.ja.md)
+Guide: [DEPLOY.md](../DEPLOY.md) · [中文](../DEPLOY.zh-CN.md) · [日本語](../DEPLOY.ja.md)
 
 ## What changed since 1.0.1
 

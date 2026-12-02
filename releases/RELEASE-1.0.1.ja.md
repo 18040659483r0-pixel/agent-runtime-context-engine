@@ -24,7 +24,7 @@ dotnet wcm.dll setup
 ./run.sh        # Windows は run.cmd
 ```
 
-手順書：[DEPLOY.ja.md](DEPLOY.ja.md) · [English](DEPLOY.md) · [中文](DEPLOY.zh-CN.md)
+手順書：[DEPLOY.ja.md](../DEPLOY.ja.md) · [English](../DEPLOY.md) · [中文](../DEPLOY.zh-CN.md)
 
 ## 1.0.0-beta.1 からの変更
 
@@ -86,7 +86,7 @@ dotnet wcm.dll setup
 
 ## 論文
 
-[日本語](README.ja.md) · [English](README.md) · [中文](README.zh-CN.md)
+[日本語](../README.ja.md) · [English](../README.md) · [中文](../README.zh-CN.md)
 
 ## アセット（ダウンロード）
 

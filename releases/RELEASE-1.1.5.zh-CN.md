@@ -33,7 +33,7 @@ dotnet wcm.dll setup      # 第一步选语言
 # 部署完成后也可以直接输入：whitebox
 ```
 
-手册：[DEPLOY.zh-CN.md](DEPLOY.zh-CN.md) · [English](DEPLOY.md) · [日本語](DEPLOY.ja.md)
+手册：[DEPLOY.zh-CN.md](../DEPLOY.zh-CN.md) · [English](../DEPLOY.md) · [日本語](../DEPLOY.ja.md)
 
 ## 自 1.1.4 以来的改动
 

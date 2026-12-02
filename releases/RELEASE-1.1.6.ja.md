@@ -35,7 +35,7 @@ dotnet wcm.dll setup      # 最初の画面で言語を選択
 # セットアップ後は  whitebox  だけで起動できます
 ```
 
-ガイド：[DEPLOY.ja.md](DEPLOY.ja.md) · [English](DEPLOY.md) · [中文](DEPLOY.zh-CN.md)
+ガイド：[DEPLOY.ja.md](../DEPLOY.ja.md) · [English](../DEPLOY.md) · [中文](../DEPLOY.zh-CN.md)
 
 ## 1.1.5 からの変更
 

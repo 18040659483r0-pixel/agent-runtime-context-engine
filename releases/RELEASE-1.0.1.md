@@ -24,7 +24,7 @@ dotnet wcm.dll setup
 ./run.sh        # Windows: run.cmd
 ```
 
-Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY.ja.md)
+Guide: [DEPLOY.md](../DEPLOY.md) · [中文](../DEPLOY.zh-CN.md) · [日本語](../DEPLOY.ja.md)
 
 ## What changed since 1.0.0-beta.1
 
@@ -87,7 +87,7 @@ numbers, not tuned results. Optimization will land across the beta series with b
 
 ## Papers
 
-[English](README.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md)
+[English](../README.md) · [中文](../README.zh-CN.md) · [日本語](../README.ja.md)
 
 ## Assets
 

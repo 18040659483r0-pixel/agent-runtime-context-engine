@@ -18,7 +18,7 @@ dotnet wcm.dll setup
 ./run.sh            # Windows: run.cmd
 ```
 
-Full guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY.ja.md)
+Full guide: [DEPLOY.md](../DEPLOY.md) · [中文](../DEPLOY.zh-CN.md) · [日本語](../DEPLOY.ja.md)
 
 ## What's new in 1.0.0-beta.1
 
@@ -78,4 +78,4 @@ Full guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](D
 ## Papers
 
 The three language versions are updated in this release:
-[English](README.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md)
+[English](../README.md) · [中文](../README.zh-CN.md) · [日本語](../README.ja.md)

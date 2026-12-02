@@ -23,7 +23,7 @@ dotnet wcm.dll setup      # first screen: choose your language
 # after setup you can also just type:  whitebox
 ```
 
-Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY.ja.md)
+Guide: [DEPLOY.md](../DEPLOY.md) · [中文](../DEPLOY.zh-CN.md) · [日本語](../DEPLOY.ja.md)
 
 ## What changed since 1.0.2
 
