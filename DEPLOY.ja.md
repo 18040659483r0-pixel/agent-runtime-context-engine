@@ -1,7 +1,7 @@
-# DEPLOY — WhiteBox 1.2.1（日本語）
+# DEPLOY — WhiteBox 1.2.2（日本語）
 
 > 🌐 [English](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · **日本語**
-> リリースノート: [RELEASE-1.2.1.ja.md](beta/RELEASE-1.2.1.ja.md)
+> リリースノート: [RELEASE-1.2.2.ja.md](beta/RELEASE-1.2.2.ja.md)
 
 > **⚠️ 以前の beta からアップグレードする場合：** 語料（`whitebox/workspace`）を残すには、新バージョンを **`--update`** で入れてください（上書きインストールしない）。`--force` はインストール先を消去します（本版は先にタイムスタンプ付き zip へ自動バックアップし、失敗時は消去を拒否。それでも自分でもバックアップを）。
 
@@ -20,8 +20,8 @@
 ## 1. 展開
 
 ```bash
-tar -xzf deploy-manager-1.2.1-<platform>.tar.gz   # macos-arm64 / winx64
-cd deploy-manager-1.2.1-<your-platform>   # 解凍後のディレクトリ
+tar -xzf deploy-manager-1.2.2-<platform>.tar.gz   # macos-arm64 / winx64
+cd deploy-manager-1.2.2-<your-platform>   # 解凍後のディレクトリ
 ```
 
 Windows は任意の解凍ツールで展開し、`cmd` / PowerShell で以下を実行（`/` は `\` に）。
@@ -137,6 +137,6 @@ dotnet app/tui/AgentRuntime.Tui2.dll --selftest   # TUI ロジック自己テス
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.1-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.1-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.2-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.2-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-winx64.tar.gz.sha256)
