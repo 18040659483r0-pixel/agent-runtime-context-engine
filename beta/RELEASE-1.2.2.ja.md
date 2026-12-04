@@ -1,6 +1,6 @@
 # Agent Runtime / WhiteBox · **1.2.2 (beta)**
 
-> English: [RELEASE-1.2.2.md](RELEASE-1.2.2.md) · 中文: [RELEASE-1.2.2.zh-CN.md](RELEASE-1.2.2.zh-CN.md)
+> English: [RELEASE-1.2.2.md](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/blob/v1.2.2/beta/RELEASE-1.2.2.md) · 中文: [RELEASE-1.2.2.zh-CN.md](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/blob/v1.2.2/beta/RELEASE-1.2.2.zh-CN.md)
 
 > ⬇️ **ソースとインストーラ**：英語リリースページ下部の **Assets** → https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/tag/v1.2.2
 > このページは日本語の説明です。開けない場合は末尾の直リンクを使ってください。
