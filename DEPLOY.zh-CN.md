@@ -1,7 +1,7 @@
-# DEPLOY — WhiteBox 1.2.1（中文）
+# DEPLOY — WhiteBox 1.2.2（中文）
 
 > 🌐 [English](DEPLOY.md) · **中文** · [日本語](DEPLOY.ja.md)
-> 发布说明: [RELEASE-1.2.1.zh-CN.md](beta/RELEASE-1.2.1.zh-CN.md)
+> 发布说明: [RELEASE-1.2.2.zh-CN.md](beta/RELEASE-1.2.2.zh-CN.md)
 
 > **⚠️ 从任意旧 beta 升级？** 想保留语料区（`whitebox/workspace`），安装新版必须用 **`--update`**，不要覆盖安装。`--force` 会清空整个部署目录（本版会先自动备份为带时间戳的 zip，备份失败则拒绝清空；仍建议自己再备份）。
 
@@ -20,8 +20,8 @@
 ## 1. 解压
 
 ```bash
-tar -xzf deploy-manager-1.2.1-<平台>.tar.gz   # macos-arm64 / winx64
-cd deploy-manager-1.2.1-<your-platform>   # 解压后的目录
+tar -xzf deploy-manager-1.2.2-<平台>.tar.gz   # macos-arm64 / winx64
+cd deploy-manager-1.2.2-<your-platform>   # 解压后的目录
 ```
 
 Windows 用任意解压工具，然后在 `cmd` / PowerShell 里执行后面的命令（`/` 换成 `\`）。
@@ -137,6 +137,6 @@ dotnet app/tui/AgentRuntime.Tui2.dll --selftest   # TUI 逻辑自检
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.1-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.1-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.2-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.2-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-winx64.tar.gz.sha256)
