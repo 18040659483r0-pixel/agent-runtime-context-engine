@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.2.1
+# Agent Runtime / WhiteBox · 1.2.2
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.1.md](beta/RELEASE-1.2.1.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.2.md](beta/RELEASE-1.2.2.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -8,17 +8,17 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
-## Deployment (current: 1.2.1)
+## Deployment (current: 1.2.2)
 
-Download **deploy-manager-1.2.1-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.2.2-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from 1.1.3 beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.2.1-<platform>.tar.gz
-cd deploy-manager-1.2.1-<platform>
+tar -xzf deploy-manager-1.2.2-<platform>.tar.gz
+cd deploy-manager-1.2.2-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -28,10 +28,16 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
-## New in 1.2.1 (beta)
+## New in 1.2.2 (beta)
 
-- **Questions are visible** — a `[NEED-USER]` question now appears on the card as “Waiting for you”, with its options.
-- **Focus survives reset** — closeout → reset → keep working no longer kills `[FOCUS]`.
+- **Controlled mode** — `remote_control_mode` opens the local tool face and **suspends the local model** (no new turns, input locked);
+  only remote instructions/receipts are shown. A human exits with `⌘ESC` / `Ctrl+ESC` (or `Esc` twice), which closes the face and resumes the model.
+- **Runtime remote tool face** — external skills send real tool names (`read` / `exec` / `web_fetch` …) to a local IPC endpoint;
+  ten tools exposed; every request and receipt is visible in TUI2 as two lines.
+- **Execution scope** — `<RemoteFace>` restricts paths and program names (fail-closed); out-of-range returns `SCOPE_DENIED`,
+  missing arguments return `INVALID_ARGS`.
+- **TUI2 font size** — `Ctrl + wheel` / `Ctrl + ↑↓` (or `/font +/-`); Windows Terminal profile write; classic console read-back verified.
+
 
 ## Abstract
 
@@ -295,6 +301,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.2.1-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.2.1-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.2.2-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.2.2-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-winx64.tar.gz.sha256)
