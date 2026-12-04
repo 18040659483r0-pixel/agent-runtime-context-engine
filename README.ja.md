@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.2.1
+# Agent Runtime / WhiteBox · 1.2.2
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.1.ja.md](beta/RELEASE-1.2.1.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.2.ja.md](beta/RELEASE-1.2.2.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
 本書は現行実装の**包括的な設計・納品レポート**です。前版との差分ではありません。
 システムが**今日なにであるか**、なにを保証するか、そして各保証が**どう測られるか**を記述します。
 
-## デプロイ（現行 1.2.1）
+## デプロイ（現行 1.2.2）
 
-Release から **deploy-manager-1.2.1-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.2.2-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **1.1.3 beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.2.1-<platform>.tar.gz
-cd deploy-manager-1.2.1-<platform>
+tar -xzf deploy-manager-1.2.2-<platform>.tar.gz
+cd deploy-manager-1.2.2-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -27,10 +27,15 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.2.1 の新機能（beta）
+## 1.2.2 の新機能（beta）
 
-- **質問が見える** —— `[NEED-USER]` の質問がカードに「判断をお待ちしています」として表示されます。
-- **reset 後もフォーカス有効** —— クローズアウト → reset → 継続しても `[FOCUS]` が死にません。
+- **被制御モード** —— `remote_control_mode` がローカル工具面を開き、**ローカルモデルを停止**（新しいターンなし、入力ロック）。
+  画面には遠隔の指示と応答だけを表示。人が `⌘ESC` / `Ctrl+ESC`（または `Esc` 2 回）で終了し、端点を閉じてモデルが復帰。
+- **ランタイム遠隔工具面** —— 外部 skill は実工具名（`read` / `exec` / `web_fetch` …）をローカル IPC に送信。
+  10 ツールを公開し、各要求/応答を TUI2 に 2 行で表示。
+- **実行範囲** —— `<RemoteFace>` でパスとプログラム名を制限（fail-closed）。範囲外は `SCOPE_DENIED`、引数不足は `INVALID_ARGS`。
+- **TUI2 文字サイズ** —— `Ctrl + ホイール` / `Ctrl + ↑↓`（または `/font +/-`）。Windows Terminal は profile を更新、クラシックは読み戻し検証。
+
 
 ## 要旨
 
@@ -268,6 +273,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.1-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.1-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.1/deploy-manager-1.2.1-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.2-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.2-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.2/deploy-manager-1.2.2-winx64.tar.gz.sha256)
