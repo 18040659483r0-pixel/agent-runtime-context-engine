@@ -58,7 +58,7 @@ writes a **receipt** that can be recomputed.
 The delivered result on the current build: protocol zone **27 lines / 7,197 tokens**; knowledge tree
 **19 / 40 / 65 / 1,422** nodes; decision tree **18 / 23 / 35 / 57** (56 decisions, 0 gaps · 0 orphans);
 **1,453 / 1,453** internal tests green. In the reference run (2026-10-30): **99.1 %** prefix-cache hit over a real
-long session; the cross-session handoff block for a 423-turn session shrank **45,888 → 16,599 characters (−64 %)** while every task kept a summary line; closeout **≈35 s / 5 rounds**.
+long session; the cross-session handoff block for a 423-turn session shrank **45,888 → 16,599 characters (−64 %)** while every task kept a summary line.
 
 ---
 
@@ -255,7 +255,6 @@ closeout figures are from the reference run on 2026-10-30 (they are load/latency
 | Tests (public slice) | same suite minus **2 internal-only gates** (they require the private pitfall corpus) |
 | Prefix-cache hit (real 296 k-token session) | **99.1 %** (293,632 / 296,225) |
 | Cross-session handoff block (423 turns) | **45,888 → 16,599 chars (−64 %)** · all 13 tasks keep a summary line (old format left 10 of 13 as “see ledger only”) |
-| Closeout pipeline | **≈35 s / 5 rounds** (previously ≈9 min / 41) |
 | Pre-publish scan | **0 hard findings** over 635 files |
 
 Reproducing any row requires only the repository and the commands in §7.
