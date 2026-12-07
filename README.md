@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.2.3
+# Agent Runtime / WhiteBox · 1.2.4
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.3.md](beta/RELEASE-1.2.3.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.4.md](beta/RELEASE-1.2.4.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -8,17 +8,17 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
-## Deployment (current: 1.2.3)
+## Deployment (current: 1.2.4)
 
-Download **deploy-manager-1.2.3-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.2.4-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.2.3-<platform>.tar.gz
-cd deploy-manager-1.2.3-<platform>
+tar -xzf deploy-manager-1.2.4-<platform>.tar.gz
+cd deploy-manager-1.2.4-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -28,19 +28,12 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
-## New in 1.2.3 (beta)
+## New in 1.2.4 (beta)
 
-- **Sessions continue by default** — exiting without `/reset` records a *running* pointer; the next launch **resumes the same
-  event stream**. If you ran `/reset` before exiting, the next launch opens a new stream. The pointer gains an explicit
-  `Reset` flag; old `session.xml` files fall back to the previous `Closed` semantics.
-- **Decision reports show every option** — the “Waiting for you” chapter takes the **whole** `[NEED-USER]` block
-  (first line *and* what follows); `A/B/C`, `A)`, `（A）`, `1)` and circled numbers are recognised; if `next` does not cover
-  an option the report says so; options written above `[NEED-USER]` are picked up from the same turn’s prose.
-- **Poisoned streams can be repaired** — control characters in tool output are sanitised to `U+FFFD` on every persisted
-  channel, and `--repair-stream <file|dir>` backs up, writes atomically, reads back, and rolls back on failure
-  (available in both the CLI and the runtime package). A second repair within the same second no longer crashes.
-- 1.2.2 highlights — controlled mode, the remote tool face, execution scope, TUI2 font size — remain in place.
-
+- **Auto-continue stops on no progress** — `MaxIdleRounds` (default 2): two consecutive rounds with no tool outcome and no terminal block stop the chain and ask for a terminal block instead of burning to `MaxRounds` (sandbox: 10 rounds / 104k prompt → 4 rounds / 6–12 s).
+- **Fresh-install comparison (2026-12-07)** — both sides fresh, same provider/model (`deepseek-v4-flash`), 8 tasks, N=3: correctness **24/24 vs 24/24**; wall **64.2 s vs 76.5 s**; prompt **223k vs 676k**; cache **96.7% vs 78.2%**; runtime overhead **1.07 s** total.
+- **Still beta** — GA planned for late December; full suite **1,454 / 1,454**.
+- 1.2.3 highlights (default session continuation, complete decision options, stream repair) remain.
 
 ## Abstract
 
@@ -57,7 +50,7 @@ writes a **receipt** that can be recomputed.
 
 The delivered result on the current build: protocol zone **27 lines / 7,197 tokens**; knowledge tree
 **19 / 40 / 65 / 1,422** nodes; decision tree **18 / 23 / 35 / 57** (56 decisions, 0 gaps · 0 orphans);
-**1,453 / 1,453** internal tests green. In the reference run (2026-10-30): **99.1 %** prefix-cache hit over a real
+**1,454 / 1,454** internal tests green. In the reference run (2026-10-30): **99.1 %** prefix-cache hit over a real
 long session; the cross-session handoff block for a 423-turn session shrank **45,888 → 16,599 characters (−64 %)** while every task kept a summary line.
 
 ---
@@ -101,7 +94,7 @@ WhiteBox answers each with a mechanism, not a discipline.
 | I2 | History is append-only; nothing is rewritten or folded | no fold code path exists; window gate closes a session instead |
 | I3 | One turn = one assembly; the object shown is the object sent | `Assert.Same(preview.Request, client.LastRequest)` |
 | I4 | A node body is assembled at most once per session; later hits return a pointer | fetch-by-id + in-session dedupe |
-| I5 | Every judgement has a negative example that turns it red | gate suites (18 runtime checks + 1,453 unit tests) |
+| I5 | Every judgement has a negative example that turns it red | gate suites (18 runtime checks + 1,454 unit tests) |
 | I6 | Nothing is silently skipped: bad input fails closed with a location | parser-level `InvalidDataException` with line numbers |
 
 ---
@@ -251,7 +244,7 @@ closeout figures are from the reference run on 2026-10-30 (they are load/latency
 | Protocol zone | v124 · 27 lines · 28,785 chars · **7,197 tokens** (budget 7,200) |
 | Knowledge tree | **19 / 40 / 65 / 1,422** nodes · 1,527 edges · 0 orphans |
 | Decision tree | **18 / 23 / 35 / 57** · **56 / 56** converged · 0 gaps · 0 orphans |
-| Tests (internal build) | **1,453 / 1,453** |
+| Tests (internal build) | **1,454 / 1,454** |
 | Tests (public slice) | same suite minus **2 internal-only gates** (they require the private pitfall corpus) |
 | Prefix-cache hit (real 296 k-token session) | **99.1 %** (293,632 / 296,225) |
 | Cross-session handoff block (423 turns) | **45,888 → 16,599 chars (−64 %)** · all 13 tasks keep a summary line (old format left 10 of 13 as “see ledger only”) |
@@ -278,7 +271,7 @@ Reproducing any row requires only the repository and the commands in §7.
 ```bash
 cd kernel
 dotnet build AgentRuntime.slnx -c Release          # 0 errors
-dotnet test tests/AgentRuntime.Tests -c Release    # 1,453 tests (2 internal-only gates need the private corpus)
+dotnet test tests/AgentRuntime.Tests -c Release    # 1,454 tests (2 internal-only gates need the private corpus)
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --protocol-show
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check whitebox/workspace
 ```
@@ -304,6 +297,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.2.3-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.2.3-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.2.4-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.2.4-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz.sha256)

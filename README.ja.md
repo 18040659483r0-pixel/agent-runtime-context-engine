@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.2.3
+# Agent Runtime / WhiteBox · 1.2.4
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.3.ja.md](beta/RELEASE-1.2.3.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.4.ja.md](beta/RELEASE-1.2.4.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
 本書は現行実装の**包括的な設計・納品レポート**です。前版との差分ではありません。
 システムが**今日なにであるか**、なにを保証するか、そして各保証が**どう測られるか**を記述します。
 
-## デプロイ（現行 1.2.3）
+## デプロイ（現行 1.2.4）
 
-Release から **deploy-manager-1.2.3-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.2.4-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.2.3-<platform>.tar.gz
-cd deploy-manager-1.2.3-<platform>
+tar -xzf deploy-manager-1.2.4-<platform>.tar.gz
+cd deploy-manager-1.2.4-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -27,18 +27,12 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.2.3 の新機能（beta）
+## 1.2.4 の新機能（beta）
 
-- **セッションは既定で継続** —— 終了時に `/reset` していなければ running ポインタを記録し、次回は**同じイベントストリームに復帰**します。
-  終了前に `/reset` した場合は新しいストリームを開きます。ポインタに `Reset` を追加し、旧 `session.xml` は `Closed` 解釈にフォールバック。
-- **意思決定レポートは全選択肢を表示** —— 「六、待つあなたの決定」は `[NEED-USER]` の**ブロック全体**（1 行目＋続き）を取ります。
-  `A/B/C`、`A)`、`（A）`、`1)`、丸数字を認識。`next` が選択肢をカバーしない場合は明示。
-  `[NEED-USER]` の前に書かれた選択肢は同じターンの本文からフォールバック認識します。
-- **壊れたストリームの修復** —— ツール出力の制御文字を全永続化経路で `U+FFFD` にサニタイズ。
-  `--repair-stream <ファイル|ディレクトリ>`（バックアップ → アトミック書き込み → 読み戻し → 失敗時ロールバック）を
-  CLI とランタイムパッケージの両方に用意。同一秒内の 2 回目でもクラッシュしません。
-- 1.2.2 の被制御モード・遠隔工具面・実行範囲・TUI2 文字サイズはそのまま残ります。
-
+- **自動継続：進展がなければ停止** —— `MaxIdleRounds`（既定 2）：連続 2 ターンでツール結果も終局もない ⇒ 停止して終局を要求（実測 10 ターン / 104k prompt → 4 ターン / 6–12 s）。
+- **新規インストール公平比較（2026-12-07）** —— 両側とも新規、同一プロバイダ/モデル `deepseek-v4-flash`、8 タスク、N=3：正解 **24/24 vs 24/24**、実時間 **64.2 s vs 76.5 s**、prompt **223k vs 676k**、キャッシュ **96.7% vs 78.2%**、ランタイム負荷 **1.07 s** 合計。
+- **beta のまま** —— 正式版は今月末予定。全テスト **1,454 / 1,454**。
+- 1.2.3 のセッション継続・意思決定レポート・ストリーム修復は維持。
 
 ## 要旨
 
@@ -93,7 +87,7 @@ WhiteBox はこの四つに、規律ではなく仕組みで答えます。
 | I2 | 履歴は追記のみ。書き換えも折り畳みもしない | 折り畳み経路が存在しない。境界ではセッションを換える |
 | I3 | 1 ターン = 1 回の組み立て。見せたものが送られたもの | `Assert.Same(preview.Request, client.LastRequest)` |
 | I4 | 同一ノード本文はセッション内で一度だけ。以後はポインタ | id 取得 + セッション内重複排除 |
-| I5 | すべての判断に、赤くできる反例がある | ゲート（実行時 18 検査 + 単体 1,453 件） |
+| I5 | すべての判断に、赤くできる反例がある | ゲート（実行時 18 検査 + 単体 1,454 件） |
 | I6 | 黙って飛ばさない。不正入力は位置付きで fail-closed | 行番号付き `InvalidDataException` |
 
 ---
@@ -229,7 +223,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 | プロトコル領域 | v124 · 27 行 · 28,785 文字 · **7,197 token**（予算 7,200） |
 | 知識ツリー | **19 / 40 / 65 / 1,422** ノード · 1,527 辺 · 孤児 0 |
 | 意思決定ツリー | **18 / 23 / 35 / 57** · **56 / 56** 収束 · 0 空白 · 0 孤児 |
-| テスト（内部ビルド） | **1,453 / 1,453** |
+| テスト（内部ビルド） | **1,454 / 1,454** |
 | テスト（公開スライス） | 同一スイートから**内部専用ゲート 2 件**を除いたもの（私有コーパスが必要） |
 | プレフィックスキャッシュ命中（実 296 k token のセッション） | **99.1 %**（293,632 / 296,225） |
 | セッション間引き継ぎブロック（423 ターン） | **45,888 → 16,599 文字（−64 %）** · 13 タスクすべてに概要行（旧形式は 10 件が「台帳のみ」） |
@@ -252,7 +246,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 ```bash
 cd kernel
 dotnet build AgentRuntime.slnx -c Release          # エラー 0
-dotnet test tests/AgentRuntime.Tests -c Release    # 1,453 件（内部専用 2 件は私有コーパスが必要）
+dotnet test tests/AgentRuntime.Tests -c Release    # 1,454 件（内部専用 2 件は私有コーパスが必要）
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --protocol-show
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check whitebox/workspace
 ```
@@ -276,6 +270,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.3-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.3-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.4-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.4-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz.sha256)
