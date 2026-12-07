@@ -295,11 +295,9 @@ byte-for-byte check of the derived layer. Same input, same reading.
 
 ## 8. Roadmap
 
-1. **Throughput and latency** — systematic measurement first, then optimisation; this is the only reason the
-   release is still a pre-release.
-2. **Restore semantic coverage** after retiring the old console: decision-report binding, self-report display
+1. **Restore semantic coverage** after retiring the old console: decision-report binding, self-report display
    and continuation caps need equivalents on the new surface.
-3. **Long-horizon studies** — many sessions of the same task, with the ledger as the auditable record.
+2. **Long-horizon studies** — many sessions of the same task, with the ledger as the auditable record.
 
 ## Boundary and licence
 
