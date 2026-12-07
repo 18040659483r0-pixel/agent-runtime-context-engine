@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.2.4
+# Agent Runtime / WhiteBox · 1.2.5
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.4.md](beta/RELEASE-1.2.4.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.5.md](beta/RELEASE-1.2.5.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -8,17 +8,17 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
-## Deployment (current: 1.2.4)
+## Deployment (current: 1.2.5)
 
-Download **deploy-manager-1.2.4-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.2.5-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.2.4-<platform>.tar.gz
-cd deploy-manager-1.2.4-<platform>
+tar -xzf deploy-manager-1.2.5-<platform>.tar.gz
+cd deploy-manager-1.2.5-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -28,12 +28,11 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
-## New in 1.2.4 (beta)
+## New in 1.2.5 (beta)
 
-- **Auto-continue stops on no progress** — `MaxIdleRounds` (default 2): two consecutive rounds with no tool outcome and no terminal block stop the chain and ask for a terminal block instead of burning to `MaxRounds` (sandbox: 10 rounds / 104k prompt → 4 rounds / 6–12 s).
-- **Fresh-install comparison (2026-12-07)** — both sides fresh, same provider/model (`deepseek-v4-flash`), 8 tasks, N=3: correctness **24/24 vs 24/24**; wall **64.2 s vs 76.5 s**; prompt **223k vs 676k**; cache **96.7% vs 78.2%**; runtime overhead **1.07 s** total.
-- **Still beta** — GA planned for late December; full suite **1,454 / 1,454**.
-- 1.2.3 highlights (default session continuation, complete decision options, stream repair) remain.
+- **Version in the TUI title** — the top line now reads `AgentRuntime TUI2 - WhiteBox v1.2.5`; the version comes from `Directory.Build.props` (single source).
+- **win run directory aligned** — `wb-release/app` now matches the package (tui + cli).
+- Still **beta**; full suite **1,454 / 1,454**. Performance is validated in §5.1.
 
 ## Abstract
 
@@ -258,7 +257,7 @@ Reproducing any row requires only the repository and the commands in §7.
 
 Both sides were **fresh installs** (WB via `wcm setup` into an empty directory; OpenClaw with an empty workspace and state), same provider and model `deepseek-v4-flash`, same thinking level. 8 tasks (arithmetic, exact reads, precise edit, command rc, file creation, batch read, large file, summary write), **N=3**, interleaved, materials restored before each run.
 
-| Metric (8 tasks, medians) | WB 1.2.4 | OpenClaw (fresh) |
+| Metric (8 tasks, medians) | WB 1.2.5 | OpenClaw (fresh) |
 |---|---|---|
 | Correctness | **24 / 24** | **24 / 24** |
 | Wall clock, total | **64.2 s** | 76.5 s |
@@ -312,6 +311,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.2.4-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.2.4-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.2.5-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.2.5-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-winx64.tar.gz.sha256)

@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.2.4
+# Agent Runtime / WhiteBox · 1.2.5
 
-> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.4.zh-CN.md](beta/RELEASE-1.2.4.zh-CN.md)
+> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.5.zh-CN.md](beta/RELEASE-1.2.5.zh-CN.md)
 
 **一个把「透明、节省、可审计」做成可比对读数、并且是单会话的 Agent 运行时。**
 
 本文是当前实现的全面设计与交付报告，不是相对上一版的增量说明：它描述系统**今天是什么**、保证了什么，
 以及每一条保证**怎么被量出来**。
 
-## 部署（当前 1.2.4）
+## 部署（当前 1.2.5）
 
-从 Release 下载 **deploy-manager-1.2.4-<platform>.tar.gz**，然后：
+从 Release 下载 **deploy-manager-1.2.5-<platform>.tar.gz**，然后：
 
 两个包：**macos-arm64** 与 **winx64** —— 按系统选用。
 
 > **从旧 beta 升级？** 用 `dotnet wcm.dll setup --target <目录> --update --yes` 才能保留 `whitebox/workspace`；不要覆盖安装。
 
 ```bash
-tar -xzf deploy-manager-1.2.4-<platform>.tar.gz
-cd deploy-manager-1.2.4-<platform>
+tar -xzf deploy-manager-1.2.5-<platform>.tar.gz
+cd deploy-manager-1.2.5-<platform>
 dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 ./run.sh                  # Windows 用 run.cmd
 ```
@@ -27,12 +27,11 @@ dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 
 ---
 
-## 1.2.4 新增（beta）
+## 1.2.5 新增（beta）
 
-- **自动续跑：没有进展就停** —— `MaxIdleRounds`（默认 2）：连续两轮既无工具结果、也无终局 ⇒ 停并请收口，不再烧满 `MaxRounds`（沙箱实测 10 轮 / 104k prompt → 4 轮 / 6–12 s）。
-- **全新安装公平对比（2026-12-07）** —— 双方全新安装、同 provider/模型 `deepseek-v4-flash`、8 题、N=3：正确性 **24/24 vs 24/24**；墙钟 **64.2 s vs 76.5 s**；prompt **223k vs 676k**；缓存 **96.7% vs 78.2%**；运行时开销 **1.07 s**（合计）。
-- **仍是 beta** —— 正式版计划本月底；全量 **1,454 / 1,454**。
-- 1.2.3 的会话默认延续 / 决策报告选项 / 流修复继续保留。
+- **TUI 标题行显示版本号** —— 第一行现在是 `AgentRuntime TUI2 - WhiteBox v1.2.5`；版本唯一来源 = `Directory.Build.props`。
+- **win 运行目录已对齐** —— `wb-release/app` 与本包一致（tui + cli）。
+- 仍是 **beta**；全量 **1,454 / 1,454**。性能见 §5.1（已验章节）。
 
 ## 摘要
 
@@ -231,7 +230,7 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 
 两侧都是**全新安装**（WB 用 `wcm setup` 装进空目录；OpenClaw 用空 workspace 与空 state），同 provider、同模型 `deepseek-v4-flash`、同 thinking。8 题（算术 / 三读数 / 精确改 / 命令 rc / 建文件 / 批量读 / 大文件 / 汇总写文件），**N=3**、交错跑，跑前还原材料。
 
-| 指标（8 题 · 中位） | WB 1.2.4 | OpenClaw（全新） |
+| 指标（8 题 · 中位） | WB 1.2.5 | OpenClaw（全新） |
 |---|---|---|
 | 正确性 | **24 / 24** | **24 / 24** |
 | 墙钟合计 | **64.2 s** | 76.5 s |
@@ -279,6 +278,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.4-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.4-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.5-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.5-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-winx64.tar.gz.sha256)

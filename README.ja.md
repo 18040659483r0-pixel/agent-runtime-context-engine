@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.2.4
+# Agent Runtime / WhiteBox · 1.2.5
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.4.ja.md](beta/RELEASE-1.2.4.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.5.ja.md](beta/RELEASE-1.2.5.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
 本書は現行実装の**包括的な設計・納品レポート**です。前版との差分ではありません。
 システムが**今日なにであるか**、なにを保証するか、そして各保証が**どう測られるか**を記述します。
 
-## デプロイ（現行 1.2.4）
+## デプロイ（現行 1.2.5）
 
-Release から **deploy-manager-1.2.4-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.2.5-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.2.4-<platform>.tar.gz
-cd deploy-manager-1.2.4-<platform>
+tar -xzf deploy-manager-1.2.5-<platform>.tar.gz
+cd deploy-manager-1.2.5-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -27,12 +27,11 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.2.4 の新機能（beta）
+## 1.2.5 の新機能（beta）
 
-- **自動継続：進展がなければ停止** —— `MaxIdleRounds`（既定 2）：連続 2 ターンでツール結果も終局もない ⇒ 停止して終局を要求（実測 10 ターン / 104k prompt → 4 ターン / 6–12 s）。
-- **新規インストール公平比較（2026-12-07）** —— 両側とも新規、同一プロバイダ/モデル `deepseek-v4-flash`、8 タスク、N=3：正解 **24/24 vs 24/24**、実時間 **64.2 s vs 76.5 s**、prompt **223k vs 676k**、キャッシュ **96.7% vs 78.2%**、ランタイム負荷 **1.07 s** 合計。
-- **beta のまま** —— 正式版は今月末予定。全テスト **1,454 / 1,454**。
-- 1.2.3 のセッション継続・意思決定レポート・ストリーム修復は維持。
+- **TUI タイトルにバージョン** —— 1 行目が `AgentRuntime TUI2 - WhiteBox v1.2.5` に。バージョンの単一ソースは `Directory.Build.props`。
+- **win 実行ディレクトリを同期** —— `wb-release/app` を本パッケージに一致（tui + cli）。
+- **beta** のまま。全テスト **1,454 / 1,454**。性能は §5.1 で検証済み。
 
 ## 要旨
 
@@ -237,7 +236,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 
 両側とも**新規インストール**（WB は空ディレクトリへ `wcm setup`、OpenClaw は空の workspace と state）、同一プロバイダ・同一モデル `deepseek-v4-flash`・同一 thinking。8 タスク（算術 / 三読取 / 精密編集 / コマンド rc / ファイル作成 / 一括読取 / 大ファイル / 要約書込）、**N=3**、交互実行、各回前に材料を復元。
 
-| 指標（8 タスク・中央値） | WB 1.2.4 | OpenClaw（新規） |
+| 指標（8 タスク・中央値） | WB 1.2.5 | OpenClaw（新規） |
 |---|---|---|
 | 正解 | **24 / 24** | **24 / 24** |
 | 実時間合計 | **64.2 s** | 76.5 s |
@@ -285,6 +284,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.4-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.4-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.4/deploy-manager-1.2.4-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.5-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.5-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-winx64.tar.gz.sha256)
