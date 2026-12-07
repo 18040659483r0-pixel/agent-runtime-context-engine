@@ -8,8 +8,8 @@
 
 | 资产 | 平台 | SHA-256 |
 |---|---|---|
-| `deploy-manager-1.2.5-macos-arm64.tar.gz` | macOS arm64 | `19ca24891486d46f571e5109bbf54a8153196b6966b1740d1d51f195fd1ec390` |
-| `deploy-manager-1.2.5-winx64.tar.gz` | Windows x64 | `009c731aaddd0193b13ceadd890ec1a5c4cbb0875016a561a1fd2b534b3ebce5` |
+| `deploy-manager-1.2.5-macos-arm64.tar.gz` | macOS arm64 | `9bda0687bfc512145df0707ac38fa3c1d2aad8dcee4036d56144c3e4ad92dce0` |
+| `deploy-manager-1.2.5-winx64.tar.gz` | Windows x64 | `9a750e3e690bcbc3dad44be20dd8b5fc7cf5583659d3fbe765b7a3f733a26de8` |
 
 > **升级**：用 `--update` 保留语料/记忆；不要覆盖安装。
 
