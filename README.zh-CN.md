@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.2.5
+# Agent Runtime / WhiteBox · 1.2.6
 
-> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.5.zh-CN.md](beta/RELEASE-1.2.5.zh-CN.md)
+> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.6.zh-CN.md](beta/RELEASE-1.2.6.zh-CN.md)
 
 **一个把「透明、节省、可审计」做成可比对读数、并且是单会话的 Agent 运行时。**
 
 本文是当前实现的全面设计与交付报告，不是相对上一版的增量说明：它描述系统**今天是什么**、保证了什么，
 以及每一条保证**怎么被量出来**。
 
-## 部署（当前 1.2.5）
+## 部署（当前 1.2.6）
 
-从 Release 下载 **deploy-manager-1.2.5-<platform>.tar.gz**，然后：
+从 Release 下载 **deploy-manager-1.2.6-<platform>.tar.gz**，然后：
 
 两个包：**macos-arm64** 与 **winx64** —— 按系统选用。
 
 > **从旧 beta 升级？** 用 `dotnet wcm.dll setup --target <目录> --update --yes` 才能保留 `whitebox/workspace`；不要覆盖安装。
 
 ```bash
-tar -xzf deploy-manager-1.2.5-<platform>.tar.gz
-cd deploy-manager-1.2.5-<platform>
+tar -xzf deploy-manager-1.2.6-<platform>.tar.gz
+cd deploy-manager-1.2.6-<platform>
 dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 ./run.sh                  # Windows 用 run.cmd
 ```
@@ -27,11 +27,12 @@ dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 
 ---
 
-## 1.2.5 新增（beta）
+## 1.2.6 新增（beta）
 
-- **TUI 标题行显示版本号** —— 第一行现在是 `AgentRuntime TUI2 - WhiteBox v1.2.5`；版本唯一来源 = `Directory.Build.props`。
-- **win 运行目录已对齐** —— `wb-release/app` 与本包一致（tui + cli）。
-- 仍是 **beta**；全量 **1,454 / 1,454**。性能见 §5.1（已验章节）。
+- **收尾阈值可配置** —— `<Policy><ContextBudgetRatio>0.80</ContextBudgetRatio></Policy>`（5%–95%）；`/budget [85|0.85|reset]` 写 config，**只在下一条流生效**。
+- **模型每轮看到真实预算行** —— 用户输入前一条 `[budget] last prompt … / threshold …%` system 消息；协议 **v125** 第 28 条明确它是唯一权威读数。
+- **TUI 显示实测上下文** —— “当前上下文合计”改用 provider `usage.prompt`（与 80% 判据同源），不再用 `bytes/4`。
+- 全量 **1,459 / 1,459**；仍是 **beta**；性能见 §5.1。
 
 ## 摘要
 
@@ -43,7 +44,7 @@ WhiteBox 把这三件当作一等工程对象。
 知识与决策是**两棵同构的四层树**，正文按 id 取用，一个会话内同一正文最多拼一次。
 每个动作都是**带标签的事件**；每个判断都是**带负例的闸门**；每次收尾都写一份**可复算的回执**。
 
-当前构建的交付读数：协议区 **27 行 / 7,197 token**；知识树 **19 / 40 / 65 / 1,422** 节点；决策树
+当前构建的交付读数：协议区 **27 行 / 7,379 token**；知识树 **19 / 40 / 65 / 1,422** 节点；决策树
 **18 / 23 / 35 / 57**（56 条决策，0 空档 · 0 孤儿）；内部全量测试 **1453 / 1453**。
 参考运行（2026-10-30）：真实长会话前缀缓存命中 **99.1 %**；423 轮会话的**跨 session 交接段**由 **45,888** 压到 **16,599 字符（−64 %）**，且每个 task 都保留了一行概要。
 
@@ -57,7 +58,7 @@ WhiteBox 把这三件当作一等工程对象。
 |---|---|---|
 | **单 session** | 一个进程只拥有一条流；`/reset` 是结束它的唯一方式；`start` 从上一份末态开下一条 | `--stream` 只指向一个文件；续接与回放是**位置**语义，从不是合并 |
 | **透明** | 只追加的事件；`Tag` 即身份；prompt 是算出来的对象，不是模板 | 12 个模块，逐模块字节贡献在台面上可见（`(Cached) / (Active) / (Runtime)`） |
-| **节省** | 常驻只有 L1；L2–L4 按 id 取；一轮只组装一次；稳定前缀永不重写 | 协议 **7,197 token**（预算 7,200）；前缀缓存 **99.1 %**（296,225 / 293,632 —— 2026-10-30 运行） |
+| **节省** | 常驻只有 L1；L2–L4 按 id 取；一轮只组装一次；稳定前缀永不重写 | 协议 **7,379 token**（预算 7,200）；前缀缓存 **99.1 %**（296,225 / 293,632 —— 2026-10-30 运行） |
 | **可审计** | 标签、账本、带负例的闸门、收尾回执、决策报告 | **18** 项 block/report 检查；**242** 条坑集落点声明；回执指纹可重算 |
 
 下面全是这张表背后的机制。
@@ -83,7 +84,7 @@ WhiteBox 对这四条各给一个机制，而不是一句纪律。
 | I2 | 历史只追加，绝不重写或折叠 | 代码里不存在折叠路径；到边界是换会话，不是压缩 |
 | I3 | 一轮 = 一次组装；给人看的那份就是发出去的那份 | `Assert.Same(preview.Request, client.LastRequest)` |
 | I4 | 同一节点正文每会话最多拼一次，之后只给指针 | 按 id 取 + 会话内去重 |
-| I5 | 每个判断都有能把它判红的负例 | 闸门（18 项运行时检查 + 1,454 条单测） |
+| I5 | 每个判断都有能把它判红的负例 | 闸门（18 项运行时检查 + 1,459 条单测） |
 | I6 | 不静默跳过：坏输入带着位置 fail-closed | 解析层带行号的 `InvalidDataException` |
 
 ---
@@ -96,7 +97,7 @@ prompt 是一摞有名字的区域，每个区域有自己的字节预算与生�
 
 | 区 | 内容 | 生命周期 |
 |---|---|---|
-| **R1-P** | 协议区（v124）—— 内核常量，rank 0 | 稳定，直到声明版本事件 |
+| **R1-P** | 协议区（v125）—— 内核常量，rank 0 | 稳定，直到声明版本事件 |
 | **R1** | 规则 · 知识 L1 · 决策 L1 · 记忆索引 | 稳定前缀，只在变更时重新派生 |
 | **R2** | 只追加的会话事件流（发生过什么的账） | 只增长，从不重写 |
 | **R3** | 焦点 —— 当前任务此刻的着重点 | 逐轮 |
@@ -213,10 +214,10 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 
 | 指标 | 值 |
 |---|---|
-| 协议区 | v124 · 27 行 · 28,785 字符 · **7,197 token**（预算 7,200） |
+| 协议区 | v125 · 28 行 · 29,513 字符 · **7,379 token**（预算 7,500） |
 | 知识树 | **19 / 40 / 65 / 1,422** 节点 · 1,527 条边 · 0 孤儿 |
 | 决策树 | **18 / 23 / 35 / 57** · **56 / 56** 已收敛 · 0 空档 · 0 孤儿 |
-| 测试（内部构建） | **1,454 / 1,454** |
+| 测试（内部构建） | **1,459 / 1,459** |
 | 测试（公开切片） | 同一套减去 **2 条内部专属闸门**（需要私有坑集） |
 | 前缀缓存命中（真实 296 k token 会话） | **99.1 %**（293,632 / 296,225） |
 | 跨 session 交接段（423 轮） | **45,888 → 16,599 字符（−64 %）** · 13 个 task 全部保留概要（旧格式有 10 个只剩「只留账」） |
@@ -230,7 +231,7 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 
 两侧都是**全新安装**（WB 用 `wcm setup` 装进空目录；OpenClaw 用空 workspace 与空 state），同 provider、同模型 `deepseek-v4-flash`、同 thinking。8 题（算术 / 三读数 / 精确改 / 命令 rc / 建文件 / 批量读 / 大文件 / 汇总写文件），**N=3**、交错跑，跑前还原材料。
 
-| 指标（8 题 · 中位） | WB 1.2.5 | OpenClaw（全新） |
+| 指标（8 题 · 中位） | WB 1.2.6 | OpenClaw（全新） |
 |---|---|---|
 | 正确性 | **24 / 24** | **24 / 24** |
 | 墙钟合计 | **64.2 s** | 76.5 s |
@@ -254,7 +255,7 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 ```bash
 cd kernel
 dotnet build AgentRuntime.slnx -c Release          # 0 错误
-dotnet test tests/AgentRuntime.Tests -c Release    # 1,454 条（2 条内部专属需私有语料）
+dotnet test tests/AgentRuntime.Tests -c Release    # 1,459 条（2 条内部专属需私有语料）
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --protocol-show
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check whitebox/workspace
 ```
@@ -277,6 +278,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.5-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.5-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.5/deploy-manager-1.2.5-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.6-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.6/deploy-manager-1.2.6-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.6-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.6/deploy-manager-1.2.6-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.6/deploy-manager-1.2.6-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.6/deploy-manager-1.2.6-winx64.tar.gz.sha256)
