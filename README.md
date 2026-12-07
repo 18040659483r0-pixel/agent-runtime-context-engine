@@ -14,7 +14,7 @@ Download **deploy-manager-1.2.3-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
-> **Upgrading from 1.1.3 beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
+> **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
 tar -xzf deploy-manager-1.2.3-<platform>.tar.gz
@@ -30,13 +30,16 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ## New in 1.2.3 (beta)
 
-- **Controlled mode** — `remote_control_mode` opens the local tool face and **suspends the local model** (no new turns, input locked);
-  only remote instructions/receipts are shown. A human exits with `⌘ESC` / `Ctrl+ESC` (or `Esc` twice), which closes the face and resumes the model.
-- **Runtime remote tool face** — external skills send real tool names (`read` / `exec` / `web_fetch` …) to a local IPC endpoint;
-  ten tools exposed; every request and receipt is visible in TUI2 as two lines.
-- **Execution scope** — `<RemoteFace>` restricts paths and program names (fail-closed); out-of-range returns `SCOPE_DENIED`,
-  missing arguments return `INVALID_ARGS`.
-- **TUI2 font size** — `Ctrl + wheel` / `Ctrl + ↑↓` (or `/font +/-`); Windows Terminal profile write; classic console read-back verified.
+- **Sessions continue by default** — exiting without `/reset` records a *running* pointer; the next launch **resumes the same
+  event stream**. If you ran `/reset` before exiting, the next launch opens a new stream. The pointer gains an explicit
+  `Reset` flag; old `session.xml` files fall back to the previous `Closed` semantics.
+- **Decision reports show every option** — the “Waiting for you” chapter takes the **whole** `[NEED-USER]` block
+  (first line *and* what follows); `A/B/C`, `A)`, `（A）`, `1)` and circled numbers are recognised; if `next` does not cover
+  an option the report says so; options written above `[NEED-USER]` are picked up from the same turn’s prose.
+- **Poisoned streams can be repaired** — control characters in tool output are sanitised to `U+FFFD` on every persisted
+  channel, and `--repair-stream <file|dir>` backs up, writes atomically, reads back, and rolls back on failure
+  (available in both the CLI and the runtime package). A second repair within the same second no longer crashes.
+- 1.2.2 highlights — controlled mode, the remote tool face, execution scope, TUI2 font size — remain in place.
 
 
 ## Abstract
@@ -52,10 +55,10 @@ are **two isomorphic four-layer trees** whose bodies are fetched by id and, with
 once. Every action is a **tagged event**; every judgement is a **gate** with a negative example; every closeout
 writes a **receipt** that can be recomputed.
 
-The delivered result on the reference workload: protocol zone **25 lines / 7,017 tokens**; knowledge tree
-**10 / 25 / 46 / 445** nodes; decision tree **4 / 8 / 12 / 16**; **1349 / 1349** internal tests green;
-**99.1 %** prefix-cache hit over a real long session; a 423-turn task ledger compressed **45,888 → 16,599
-characters (−64 %)**; closeout down to **≈35 s / 5 rounds**.
+The delivered result on the current build: protocol zone **27 lines / 7,197 tokens**; knowledge tree
+**19 / 40 / 65 / 1,422** nodes; decision tree **18 / 23 / 35 / 57** (56 decisions, 0 gaps · 0 orphans);
+**1,453 / 1,453** internal tests green. In the reference run (2026-10-30): **99.1 %** prefix-cache hit over a real
+long session; a 423-turn task ledger compressed **45,888 → 16,599 characters (−64 %)**; closeout **≈35 s / 5 rounds**.
 
 ---
 
@@ -64,11 +67,11 @@ characters (−64 %)**; closeout down to **≈35 s / 5 rounds**.
 The project started with one sentence: *one session, as transparent, as economical and as auditable as
 possible.* This release closes that sentence.
 
-| Promise | Mechanism | Reading (2026-10-30) |
+| Promise | Mechanism | Reading (2026-12-07) |
 |---|---|---|
 | **Single session** | One process owns one stream; `/reset` is the only way to end it; `start` opens the next one from the previous end state | `--stream` points at exactly one file; resume/replay is positional, never a merge |
 | **Transparent** | Append-only events; `Tag` is identity; the prompt is a computed object, not a template | 12 modules, per-module byte contributions visible in the console (`(Cached) / (Active) / (Runtime)`) |
-| **Economical** | Resident = L1 only; L2–L4 fetched by id; one assembly per turn; stable prefix never rewritten | prefix cache **99.1 %** (296,225 prompt / 293,632 cached); protocol **7,017 tokens** of a 7,200 budget |
+| **Economical** | Resident = L1 only; L2–L4 fetched by id; one assembly per turn; stable prefix never rewritten | protocol **7,197 tokens** of a 7,200 budget; prefix cache **99.1 %** (296,225 prompt / 293,632 cached — 2026-10-30 run) |
 | **Auditable** | Tags, ledgers, gates with negative examples, closeout receipts, decision reports | **18** block/report checks; **242** declared pitfall placements; receipt fingerprint recomputable |
 
 Everything below is the mechanism behind that table.
@@ -98,7 +101,7 @@ WhiteBox answers each with a mechanism, not a discipline.
 | I2 | History is append-only; nothing is rewritten or folded | no fold code path exists; window gate closes a session instead |
 | I3 | One turn = one assembly; the object shown is the object sent | `Assert.Same(preview.Request, client.LastRequest)` |
 | I4 | A node body is assembled at most once per session; later hits return a pointer | fetch-by-id + in-session dedupe |
-| I5 | Every judgement has a negative example that turns it red | gate suites (18 runtime checks + 1,349 unit tests) |
+| I5 | Every judgement has a negative example that turns it red | gate suites (18 runtime checks + 1,453 unit tests) |
 | I6 | Nothing is silently skipped: bad input fails closed with a location | parser-level `InvalidDataException` with line numbers |
 
 ---
@@ -111,7 +114,7 @@ The prompt is a stack of named regions, each with its own byte budget and lifeti
 
 | Zone | Contents | Lifetime |
 |---|---|---|
-| **R1-P** | Protocol zone (v120) — kernel constant, rank 0 | byte-stable until a declared version event |
+| **R1-P** | Protocol zone (v124) — kernel constant, rank 0 | byte-stable until a declared version event |
 | **R1** | Rules · knowledge L1 · decision L1 · memory index | stable prefix, re-derived on change only |
 | **R2** | Append-only session event stream (the ledger of what happened) | grows by appending, never rewritten |
 | **R3** | Focus — what this task is about right now | per turn |
@@ -145,7 +148,7 @@ L1 law  →  L2 question shape  →  L3 handling unit  →  L4 verbatim evidence
 - Node ids are canonical (`L<layer>-<short[a-z0-9]{2,16}>-<seq 3 digits>`); a non-canonical marker is a hard
   parse error, not a skipped line.
 
-Current reference corpus: knowledge **10 / 25 / 46 / 445** nodes (516 edges); decisions **4 / 8 / 12 / 16**.
+Current reference corpus: knowledge **19 / 40 / 65 / 1,422** nodes (1,527 edges); decisions **18 / 23 / 35 / 57** (56 entries).
 
 ### 3.4 Twelve modules, one assembly
 
@@ -240,15 +243,16 @@ closeout (converge + watermark + end-state snapshot)
 
 ## 5. Evaluation (measured, not asserted)
 
-All readings below were produced inside the published slice, in a fresh directory, on 2026-10-30.
+Protocol, knowledge, decision and test readings are refreshed to the current build (2026-12-07). Cache, ledger and
+closeout figures are from the reference run on 2026-10-30 (they are load/latency observations, not version facts).
 
 | Metric | Value |
 |---|---|
-| Protocol zone | v120 · 25 lines · 28,068 chars · **7,017 tokens** (budget 7,200) |
-| Knowledge tree | **10 / 25 / 46 / 445** nodes · 516 edges · chain gate green |
-| Decision tree | **4 / 8 / 12 / 16** · 16/16 converged · 0 orphans |
-| Tests (internal build) | **1349 / 1349** |
-| Tests (public slice) | **1347 / 1349** — 2 internal-only gates (require the private pitfall corpus) |
+| Protocol zone | v124 · 27 lines · 28,785 chars · **7,197 tokens** (budget 7,200) |
+| Knowledge tree | **19 / 40 / 65 / 1,422** nodes · 1,527 edges · 0 orphans |
+| Decision tree | **18 / 23 / 35 / 57** · **56 / 56** converged · 0 gaps · 0 orphans |
+| Tests (internal build) | **1,453 / 1,453** |
+| Tests (public slice) | same suite minus **2 internal-only gates** (they require the private pitfall corpus) |
 | Prefix-cache hit (real 296 k-token session) | **99.1 %** (293,632 / 296,225) |
 | Task ledger compression (423 turns) | **45,888 → 16,599 chars (−64 %)** |
 | Closeout pipeline | **≈35 s / 5 rounds** (previously ≈9 min / 41) |
@@ -275,7 +279,7 @@ Reproducing any row requires only the repository and the commands in §7.
 ```bash
 cd kernel
 dotnet build AgentRuntime.slnx -c Release          # 0 errors
-dotnet test tests/AgentRuntime.Tests -c Release    # 1347/1349 (public slice)
+dotnet test tests/AgentRuntime.Tests -c Release    # 1,453 tests (2 internal-only gates need the private corpus)
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --protocol-show
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check whitebox/workspace
 ```
