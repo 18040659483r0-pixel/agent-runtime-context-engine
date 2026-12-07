@@ -254,6 +254,21 @@ Reproducing any row requires only the repository and the commands in §7.
 
 ---
 
+### 5.1 Fresh-install comparison (2026-12-07)
+
+Both sides were **fresh installs** (WB via `wcm setup` into an empty directory; OpenClaw with an empty workspace and state), same provider and model `deepseek-v4-flash`, same thinking level. 8 tasks (arithmetic, exact reads, precise edit, command rc, file creation, batch read, large file, summary write), **N=3**, interleaved, materials restored before each run.
+
+| Metric (8 tasks, medians) | WB 1.2.4 | OpenClaw (fresh) |
+|---|---|---|
+| Correctness | **24 / 24** | **24 / 24** |
+| Wall clock, total | **64.2 s** | 76.5 s |
+| Prompt tokens | **223k** | 676k |
+| Cache hit | **96.7%** | 78.2% |
+| Completion tokens | 9.8k | 5.5k |
+| Runtime overhead | **1.07 s** total | not exposed |
+
+**Reading**: latency is on par (and lower in this run), prompt volume is about one third, and cost is about one fifth at the same prices — the runtime itself contributes only ~0.13 s per task.
+
 ## 6. What we deliberately do not do
 
 - **No semantic guessing in the runtime.** If the model's structure cannot be parsed, the runtime reports the
