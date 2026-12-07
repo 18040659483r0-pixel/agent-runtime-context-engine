@@ -35,8 +35,6 @@ Both sides were **fresh installs**, same provider and model (`deepseek-v4-flash`
 | Completion tokens | 9.8k | 5.5k |
 | Runtime overhead | **1.07 s** total | not exposed |
 
-> The earlier “3.7× slower” figure came from comparing a **grown** WB corpus with a **single-project** OpenClaw corpus; it was a corpus-size confound, not a runtime gap. Details and raw data: `tools/master-testsuite/RUNS.md` §39.
-
 ### 3) Stability
 
 - Full suite: **1,454 / 1,454**.
