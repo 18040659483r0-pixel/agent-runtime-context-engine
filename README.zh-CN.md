@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.2.7
+# Agent Runtime / WhiteBox · 1.2.8
 
-> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.7.zh-CN.md](beta/RELEASE-1.2.7.zh-CN.md)
+> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.8.zh-CN.md](beta/RELEASE-1.2.8.zh-CN.md)
 
 **一个把「透明、节省、可审计」做成可比对读数、并且是单会话的 Agent 运行时。**
 
 本文是当前实现的全面设计与交付报告，不是相对上一版的增量说明：它描述系统**今天是什么**、保证了什么，
 以及每一条保证**怎么被量出来**。
 
-## 部署（当前 1.2.7）
+## 部署（当前 1.2.8）
 
-从 Release 下载 **deploy-manager-1.2.7-<platform>.tar.gz**，然后：
+从 Release 下载 **deploy-manager-1.2.8-<platform>.tar.gz**，然后：
 
 两个包：**macos-arm64** 与 **winx64** —— 按系统选用。
 
 > **从旧 beta 升级？** 用 `dotnet wcm.dll setup --target <目录> --update --yes` 才能保留 `whitebox/workspace`；不要覆盖安装。
 
 ```bash
-tar -xzf deploy-manager-1.2.7-<platform>.tar.gz
-cd deploy-manager-1.2.7-<platform>
+tar -xzf deploy-manager-1.2.8-<platform>.tar.gz
+cd deploy-manager-1.2.8-<platform>
 dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 ./run.sh                  # Windows 用 run.cmd
 ```
@@ -27,12 +27,12 @@ dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 
 ---
 
-## 1.2.7 新增（beta）
+## 1.2.8 新增（beta）
 
-- **`wcm update` 是真正的命令** —— `wcm update --target <目录> [--yes] [--dry-run]`；替换二进制与系统内置收尾声明，保留 workspace / 配置 / 密钥 / 用户扩展；运行中拒绝（rc=3，不动文件）。
-- **回退不会留下坏安装** —— 每次 update 先快照当前二进制 + 系统声明（`state/rollback/…`，保留 3 份）；`wcm rollback --list|--to` 可回到旧版本；新版本 `--selftest` 失败会自动回退（rc=4）。
-- **版本与帮助不说谎** —— 版本以运行时为准（陈旧标记不再误导）；所有子命令 `--help` 无副作用。
-- 协议 **v125** 不变；全量 **1,459 / 1,459**；update / 回退在 macOS 与 Windows x64 上端到端验证。
+- **意图 / 结果 = AI 原话** —— `[PLAN]` / `[RESULT]` 逐字显示；协议 21/22 去掉「120 字白话」改写。
+- **决策报告未变** —— 仍按 1.2.7 编号版式。
+- **部署管理器** —— 替换失败自动回退（rc=5）、`rollback --dry-run`、快照失败硬闸门。
+- 协议 **v126**；全量 **1,459 / 1,459**；部署套件 **20 / 20**。
 
 ## 摘要
 
@@ -231,7 +231,7 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 
 两侧都是**全新安装**（WB 用 `wcm setup` 装进空目录；OpenClaw 用空 workspace 与空 state），同 provider、同模型 `deepseek-v4-flash`、同 thinking。8 题（算术 / 三读数 / 精确改 / 命令 rc / 建文件 / 批量读 / 大文件 / 汇总写文件），**N=3**、交错跑，跑前还原材料。
 
-| 指标（8 题 · 中位） | WB 1.2.7 | OpenClaw（全新） |
+| 指标（8 题 · 中位） | WB 1.2.8 | OpenClaw（全新） |
 |---|---|---|
 | 正确性 | **24 / 24** | **24 / 24** |
 | 墙钟合计 | **64.2 s** | 76.5 s |
@@ -278,6 +278,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.7-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.7-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.8-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.8-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-winx64.tar.gz.sha256)

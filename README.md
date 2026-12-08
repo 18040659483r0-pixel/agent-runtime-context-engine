@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.2.7
+# Agent Runtime / WhiteBox · 1.2.8
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.7.md](beta/RELEASE-1.2.7.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.2.8.md](beta/RELEASE-1.2.8.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -8,17 +8,17 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
-## Deployment (current: 1.2.7)
+## Deployment (current: 1.2.8)
 
-Download **deploy-manager-1.2.7-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.2.8-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.2.7-<platform>.tar.gz
-cd deploy-manager-1.2.7-<platform>
+tar -xzf deploy-manager-1.2.8-<platform>.tar.gz
+cd deploy-manager-1.2.8-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -28,12 +28,12 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
-## New in 1.2.7 (beta)
+## New in 1.2.8 (beta)
 
-- **`wcm update` is a real command** — `wcm update --target <dir> [--yes] [--dry-run]`; replaces binaries and system closeout declarations, keeps workspace / config / key / user extensions; refuses while WhiteBox is running (rc=3, nothing touched).
-- **Rollback that never leaves a broken install** — every update snapshots the current binaries + system declarations (`state/rollback/…`, last 3); `wcm rollback --list|--to` restores; if the new build fails `--selftest`, the manager rolls back automatically (rc=4).
-- **Truthful version and help** — version is read from the runtime (stale markers no longer mislead); every subcommand accepts `--help` without side effects.
-- Protocol **v125** unchanged; full suite **1,459 / 1,459**; update/rollback verified end-to-end on macOS and Windows x64.
+- **Intent and result are the model's own words** — `[PLAN]` / `[RESULT]` are shown verbatim; the 120-character "plain-language" rewrite was removed from protocol clauses 21/22.
+- **Decision report unchanged** — still uses the 1.2.7 numbered layout.
+- **Deployment manager** — replacement failure rolls back (rc=5), `wcm rollback --dry-run`, and the snapshot-failure guard.
+- Protocol **v126**; full suite **1,459 / 1,459**; deployment suite **20 / 20**.
 
 ## Abstract
 
@@ -258,7 +258,7 @@ Reproducing any row requires only the repository and the commands in §7.
 
 Both sides were **fresh installs** (WB via `wcm setup` into an empty directory; OpenClaw with an empty workspace and state), same provider and model `deepseek-v4-flash`, same thinking level. 8 tasks (arithmetic, exact reads, precise edit, command rc, file creation, batch read, large file, summary write), **N=3**, interleaved, materials restored before each run.
 
-| Metric (8 tasks, medians) | WB 1.2.7 | OpenClaw (fresh) |
+| Metric (8 tasks, medians) | WB 1.2.8 | OpenClaw (fresh) |
 |---|---|---|
 | Correctness | **24 / 24** | **24 / 24** |
 | Wall clock, total | **64.2 s** | 76.5 s |
@@ -310,6 +310,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.2.7-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.2.7-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.2.8-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.2.8-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-winx64.tar.gz.sha256)

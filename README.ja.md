@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.2.7
+# Agent Runtime / WhiteBox · 1.2.8
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.7.ja.md](beta/RELEASE-1.2.7.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.8.ja.md](beta/RELEASE-1.2.8.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
 本書は現行実装の**包括的な設計・納品レポート**です。前版との差分ではありません。
 システムが**今日なにであるか**、なにを保証するか、そして各保証が**どう測られるか**を記述します。
 
-## デプロイ（現行 1.2.7）
+## デプロイ（現行 1.2.8）
 
-Release から **deploy-manager-1.2.7-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.2.8-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.2.7-<platform>.tar.gz
-cd deploy-manager-1.2.7-<platform>
+tar -xzf deploy-manager-1.2.8-<platform>.tar.gz
+cd deploy-manager-1.2.8-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -27,12 +27,12 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.2.7 の新機能（beta）
+## 1.2.8 の新機能（beta）
 
-- **`wcm update` が本物のコマンドに** —— `wcm update --target <dir> [--yes] [--dry-run]`。バイナリとシステム内蔵の收尾宣言を置換し、workspace / 設定 / キー / ユーザー拡張は保持。実行中は拒否（rc=3、何も変更しない）。
-- **壊れた配置を残さないロールバック** —— update の前に現行バイナリ + システム宣言をスナップショット（`state/rollback/…`、直近 3 件）。`wcm rollback --list|--to` で復元。新ビルドの `--selftest` 失敗時は自動ロールバック（rc=4）。
-- **バージョンとヘルプの正確性** —— バージョンは実行時を優先（古いマーカーに騙されない）。全サブコマンドが副作用なしで `--help`。
-- プロトコル **v125** 不変。全テスト **1,459 / 1,459**。update / ロールバックは macOS と Windows x64 でエンドツーエンド検証済み。
+- **意図 / 結果 = AI の原文** —— `[PLAN]` / `[RESULT]` を逐字表示。プロトコル 21/22 から 120 文字の平易化を削除。
+- **意思決定レポートは変更なし** —— 1.2.7 の番号付きレイアウトのまま。
+- **配置マネージャ** —— 置換失敗で自動ロールバック（rc=5）、`rollback --dry-run`、スナップショット失敗ガード。
+- プロトコル **v126**。全テスト **1,459 / 1,459**、配置スイート **20 / 20**。
 
 ## 要旨
 
@@ -237,7 +237,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 
 両側とも**新規インストール**（WB は空ディレクトリへ `wcm setup`、OpenClaw は空の workspace と state）、同一プロバイダ・同一モデル `deepseek-v4-flash`・同一 thinking。8 タスク（算術 / 三読取 / 精密編集 / コマンド rc / ファイル作成 / 一括読取 / 大ファイル / 要約書込）、**N=3**、交互実行、各回前に材料を復元。
 
-| 指標（8 タスク・中央値） | WB 1.2.7 | OpenClaw（新規） |
+| 指標（8 タスク・中央値） | WB 1.2.8 | OpenClaw（新規） |
 |---|---|---|
 | 正解 | **24 / 24** | **24 / 24** |
 | 実時間合計 | **64.2 s** | 76.5 s |
@@ -284,6 +284,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.7-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.7-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.8-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.8-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-winx64.tar.gz.sha256)
