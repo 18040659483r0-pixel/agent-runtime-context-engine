@@ -1,9 +1,31 @@
-# DEPLOY — WhiteBox 1.2.3（中文）
+# DEPLOY — WhiteBox 1.2.7（中文）
 
 > 🌐 [English](DEPLOY.md) · **中文** · [日本語](DEPLOY.ja.md)
-> 发布说明: [RELEASE-1.2.3.zh-CN.md](beta/RELEASE-1.2.3.zh-CN.md)
 
-> **⚠️ 从任意旧 beta 升级？** 想保留语料区（`whitebox/workspace`），安装新版必须用 **`--update`**，不要覆盖安装。`--force` 会清空整个部署目录（本版会先自动备份为带时间戳的 zip，备份失败则拒绝清空；仍建议自己再备份）。
+> **⚠️ 升级已部署的 WhiteBox：必须用 `--update`**
+>
+> ```bash
+> dotnet wcm.dll setup --target <现有部署目录> --update --yes
+> ```
+>
+> 更直接的一行（1.2.6+）：`dotnet wcm.dll update --target <现有部署目录> --yes`
+> 先预演（不写盘）：`dotnet wcm.dll update --target <现有部署目录> --dry-run`
+>
+> 若新版本起不来，`wcm update` 会**自动回退**；事后也可手动：
+> `dotnet wcm.dll rollback --target <现有部署目录>`（升级时自动建快照，保留最近 3 份）。
+>
+> **从 v1.1.3 beta 起部署过的用户注意**：以后安装任何新版 beta，只要想继续使用原来的语料区（`whitebox/workspace`），**必须用 `--update`**，不要覆盖安装。
+>
+> 它**只替换二进制**（`app/tui`、`app/cli`、`tools/closeout/bin`），
+> **原样保留**：`whitebox/workspace/`（你的语料与记忆）、`config.xml`（provider / 模型 / 思考档 / 语言）、
+> `state/api_key`、`tools/closeout/requirements-user/`（你的扩展声明）。
+>
+> **不要用 `--force` / 「1) 覆盖」升级**：它会清空整个部署目录。
+> 若检测到旧版 workspace，管理器会**先自动备份**为 `<部署目录>-backup-<时间戳>.zip` 再清空，并打印备份路径；
+> 备份失败则**拒绝清空**。即便如此，仍建议你**自己先备份一份**（复制整个部署目录最稳）。
+>
+> 收尾声明分两处：`tools/closeout/requirements/` = **系统内置**（升级整体替换）；
+> `tools/closeout/requirements-user/` = **你的扩展**（升级不动；同 id 覆盖内置）。
 
 从下载到跑起来，五分钟。这是部署手册，不是架构论文。
 
@@ -20,8 +42,8 @@
 ## 1. 解压
 
 ```bash
-tar -xzf deploy-manager-1.2.3-<平台>.tar.gz   # macos-arm64 / winx64
-cd deploy-manager-1.2.3-<your-platform>   # 解压后的目录
+tar -xzf deploy-manager-1.2.7-<平台>.tar.gz   # macos-arm64 / winx64
+cd deploy-manager-1.2.7-<your-platform>   # 解压后的目录
 ```
 
 Windows 用任意解压工具，然后在 `cmd` / PowerShell 里执行后面的命令（`/` 换成 `\`）。
@@ -137,6 +159,6 @@ dotnet app/tui/AgentRuntime.Tui2.dll --selftest   # TUI 逻辑自检
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.3-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.3-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.7-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.7-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz.sha256)

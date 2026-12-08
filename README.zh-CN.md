@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.2.6
+# Agent Runtime / WhiteBox · 1.2.7
 
-> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.6.zh-CN.md](beta/RELEASE-1.2.6.zh-CN.md)
+> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.2.7.zh-CN.md](beta/RELEASE-1.2.7.zh-CN.md)
 
 **一个把「透明、节省、可审计」做成可比对读数、并且是单会话的 Agent 运行时。**
 
 本文是当前实现的全面设计与交付报告，不是相对上一版的增量说明：它描述系统**今天是什么**、保证了什么，
 以及每一条保证**怎么被量出来**。
 
-## 部署（当前 1.2.6）
+## 部署（当前 1.2.7）
 
-从 Release 下载 **deploy-manager-1.2.6-<platform>.tar.gz**，然后：
+从 Release 下载 **deploy-manager-1.2.7-<platform>.tar.gz**，然后：
 
 两个包：**macos-arm64** 与 **winx64** —— 按系统选用。
 
 > **从旧 beta 升级？** 用 `dotnet wcm.dll setup --target <目录> --update --yes` 才能保留 `whitebox/workspace`；不要覆盖安装。
 
 ```bash
-tar -xzf deploy-manager-1.2.6-<platform>.tar.gz
-cd deploy-manager-1.2.6-<platform>
+tar -xzf deploy-manager-1.2.7-<platform>.tar.gz
+cd deploy-manager-1.2.7-<platform>
 dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 ./run.sh                  # Windows 用 run.cmd
 ```
@@ -27,12 +27,12 @@ dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 
 ---
 
-## 1.2.6 新增（beta）
+## 1.2.7 新增（beta）
 
-- **收尾阈值可配置** —— `<Policy><ContextBudgetRatio>0.80</ContextBudgetRatio></Policy>`（5%–95%）；`/budget [85|0.85|reset]` 写 config，**只在下一条流生效**。
-- **模型每轮看到真实预算行** —— 用户输入前一条 `[budget] last prompt … / threshold …%` system 消息；协议 **v125** 第 28 条明确它是唯一权威读数。
-- **TUI 显示实测上下文** —— “当前上下文合计”改用 provider `usage.prompt`（与 80% 判据同源），不再用 `bytes/4`。
-- 全量 **1,459 / 1,459**；仍是 **beta**；性能见 §5.1。
+- **`wcm update` 是真正的命令** —— `wcm update --target <目录> [--yes] [--dry-run]`；替换二进制与系统内置收尾声明，保留 workspace / 配置 / 密钥 / 用户扩展；运行中拒绝（rc=3，不动文件）。
+- **回退不会留下坏安装** —— 每次 update 先快照当前二进制 + 系统声明（`state/rollback/…`，保留 3 份）；`wcm rollback --list|--to` 可回到旧版本；新版本 `--selftest` 失败会自动回退（rc=4）。
+- **版本与帮助不说谎** —— 版本以运行时为准（陈旧标记不再误导）；所有子命令 `--help` 无副作用。
+- 协议 **v125** 不变；全量 **1,459 / 1,459**；部署套件 **20 / 20**。
 
 ## 摘要
 
@@ -231,7 +231,7 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 
 两侧都是**全新安装**（WB 用 `wcm setup` 装进空目录；OpenClaw 用空 workspace 与空 state），同 provider、同模型 `deepseek-v4-flash`、同 thinking。8 题（算术 / 三读数 / 精确改 / 命令 rc / 建文件 / 批量读 / 大文件 / 汇总写文件），**N=3**、交错跑，跑前还原材料。
 
-| 指标（8 题 · 中位） | WB 1.2.6 | OpenClaw（全新） |
+| 指标（8 题 · 中位） | WB 1.2.7 | OpenClaw（全新） |
 |---|---|---|
 | 正确性 | **24 / 24** | **24 / 24** |
 | 墙钟合计 | **64.2 s** | 76.5 s |
@@ -278,6 +278,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.6-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.6/deploy-manager-1.2.6-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.6-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.6/deploy-manager-1.2.6-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.6/deploy-manager-1.2.6-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.6/deploy-manager-1.2.6-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.2.7-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.2.7-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz.sha256)

@@ -1,9 +1,32 @@
-# DEPLOY — WhiteBox 1.2.3 (English)
+# DEPLOY — WhiteBox 1.2.7 (English)
 
 > 🌐 **English** · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY.ja.md)
-> Release notes: [RELEASE-1.2.3.md](beta/RELEASE-1.2.3.md)
 
-> **⚠️ Upgrading from any earlier beta?** To keep your workspace (`whitebox/workspace`), install a newer beta with **`--update`** — never overwrite-install. `--force` wipes the whole install dir (this build auto-backs up an old workspace to a timestamped zip first, and refuses to wipe if the backup fails; still make your own backup).
+> **⚠️ Upgrading an existing WhiteBox: use `--update`**
+>
+> ```bash
+> dotnet wcm.dll setup --target <existing-install-dir> --update --yes
+> ```
+>
+> Or shorter (1.2.6+): `dotnet wcm.dll update --target <existing-install-dir> --yes`
+> Or preview first: `dotnet wcm.dll update --target <existing-install-dir> --dry-run`
+>
+> If the new build cannot start, `wcm update` **rolls back automatically**; later manual rollback:
+> `dotnet wcm.dll rollback --target <existing-install-dir>` (snapshots are automatic; last 3 kept).
+>
+> **If you deployed v1.1.3 beta or any later beta:** to keep using your existing workspace (`whitebox/workspace`) when installing a newer beta, you **MUST use `--update`** — do not overwrite-install.
+>
+> It replaces **binaries only** (`app/tui`, `app/cli`, `tools/closeout/bin`) and keeps:
+> `whitebox/workspace/` (your corpus and memory), `config.xml` (provider / model / thinking / language),
+> `state/api_key`, and `tools/closeout/requirements-user/` (your extension declarations).
+>
+> **Never upgrade with `--force` / "1) Overwrite"**: it wipes the whole install directory.
+> If an older workspace is found, the manager **auto-backs it up** to `<install-dir>-backup-<timestamp>.zip`
+> before wiping and prints the path; if the backup fails, it **refuses to wipe**. Even so, **make your own backup first**
+> (copying the whole install directory is safest).
+>
+> Closeout declarations are split: `tools/closeout/requirements/` = **system built-ins** (replaced on update);
+> `tools/closeout/requirements-user/` = **your extensions** (kept; same id overrides the built-in).
 
 Five minutes from download to a running WhiteBox. This is a deployment manual, not the architecture paper.
 
@@ -20,8 +43,8 @@ Five minutes from download to a running WhiteBox. This is a deployment manual, n
 ## 1. Extract
 
 ```bash
-tar -xzf deploy-manager-1.2.3-<your-platform>.tar.gz   # macos-arm64 / winx64
-cd deploy-manager-1.2.3-<your-platform>   # the extracted folder
+tar -xzf deploy-manager-1.2.7-<your-platform>.tar.gz   # macos-arm64 / winx64
+cd deploy-manager-1.2.7-<your-platform>   # the extracted folder
 ```
 
 On Windows use any unzip tool; then run the commands below in `cmd` or PowerShell (replace `/` with `\`).
@@ -137,6 +160,6 @@ Delete the installation directory. Nothing is written outside it except the key 
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.2.3-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.2.3-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.3/deploy-manager-1.2.3-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.2.7-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.2.7-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.7/deploy-manager-1.2.7-winx64.tar.gz.sha256)
