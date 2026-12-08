@@ -33,7 +33,7 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 - **`wcm update` is a real command** — `wcm update --target <dir> [--yes] [--dry-run]`; replaces binaries and system closeout declarations, keeps workspace / config / key / user extensions; refuses while WhiteBox is running (rc=3, nothing touched).
 - **Rollback that never leaves a broken install** — every update snapshots the current binaries + system declarations (`state/rollback/…`, last 3); `wcm rollback --list|--to` restores; if the new build fails `--selftest`, the manager rolls back automatically (rc=4).
 - **Truthful version and help** — version is read from the runtime (stale markers no longer mislead); every subcommand accepts `--help` without side effects.
-- Protocol **v125** unchanged; full suite **1,459 / 1,459**; deployment suite **20 / 20**.
+- Protocol **v125** unchanged; full suite **1,459 / 1,459**; update/rollback verified end-to-end on macOS and Windows x64.
 
 ## Abstract
 
