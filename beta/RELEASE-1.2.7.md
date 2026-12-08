@@ -27,7 +27,7 @@
 - Every update first snapshots the current binaries **and** the system closeout declarations under `state/rollback/<version>-<time>/` (last 3 kept).
 - `wcm rollback --target <dir> [--list] [--to <id>]` returns to a previous local version.
 - After the swap, the new build must pass `--selftest`; if it fails, the manager **rolls back automatically** (rc=4). `--no-verify` skips the check.
-- If any replacement step fails, the manager also rolls back (rc=5).
+- If a replacement step fails, the update aborts (rc=3); the snapshot remains and `wcm rollback` can restore the previous version.
 - The running-instance guard applies to rollback too.
 
 ### 3) Version and help are truthful
@@ -38,7 +38,7 @@
 ### 4) Runtime 1.2.7
 
 - Version bump only; protocol remains **v125**; behaviour is unchanged from 1.2.6.
-- Tests: **1,459 / 1,459**; deployment suite **20 / 20** (provider round-trip runs against the local mock by default).
+- Tests: **1,459 / 1,459**; update/rollback scenarios verified end-to-end on macOS and Windows x64; provider round-trip covered offline by the project's mock.
 
 ## Upgrading and rolling back
 
