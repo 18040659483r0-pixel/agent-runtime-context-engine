@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.2.8
+# Agent Runtime / WhiteBox · 1.3.0
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.2.8.ja.md](beta/RELEASE-1.2.8.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.0.ja.md](beta/RELEASE-1.3.0.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
 本書は現行実装の**包括的な設計・納品レポート**です。前版との差分ではありません。
 システムが**今日なにであるか**、なにを保証するか、そして各保証が**どう測られるか**を記述します。
 
-## デプロイ（現行 1.2.8）
+## デプロイ（現行 1.3.0）
 
-Release から **deploy-manager-1.2.8-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.3.0-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.2.8-<platform>.tar.gz
-cd deploy-manager-1.2.8-<platform>
+tar -xzf deploy-manager-1.3.0-<platform>.tar.gz
+cd deploy-manager-1.3.0-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -27,12 +27,14 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.2.8 の新機能（beta）
+## 1.3.0 の新機能（beta）
 
-- **意図 / 結果 = AI の原文** —— `[PLAN]` / `[RESULT]` を逐字表示。プロトコル 21/22 から 120 文字の平易化を削除。
-- **意思決定レポートは変更なし** —— 1.2.7 の番号付きレイアウトのまま。
-- **配置マネージャ** —— 置換失敗で自動ロールバック（rc=5）、`rollback --dry-run`、スナップショット失敗ガード。
-- プロトコル **v126**。全テスト **1,459 / 1,459**、配置スイート **20 / 20**。
+- **プロトコル v127 —— Skill 知識の統合**：第 29 条ですべての呼び出し可能な能力を Skill とし、必要時に 1 ファイル（`runtime-skill-knowledge.md`、Schema-Version 2）を読みます。登録 ≠ 習得。破壊・システム・ネットワーク操作は承認が必要。
+- **新モジュール `runtime-skill-knowledge`**（ゼロ注入、13 modules）と `tools/skill-knowledge`（check/list/show/selftest）。プロトコル領域 **29 行 / 30,207 文字 / 7,552 token**（ゲート 7,700）。
+- **`found` をリストとして解析**。長い返答がカードに `[TAIL]` / `[DRAFT]` 本文を漏らしません。
+- **初回クローズアウトが通る**：水位はテンプレートから補完。実行時ファイル名は ASCII（`memory/closeout-watermark.md`）、旧名は読み取り専用で互換。
+- **update が新モジュールを組み込み**（テンプレート順・誤配置は自動修正）。ロールバックと自検失敗時の自動ロールバックは従来どおり。
+- 全テスト **1,462 / 1,462**、配置スイート **22 / 22**。
 
 ## 要旨
 
@@ -45,7 +47,7 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 知識と意思決定は**同型の四層ツリー**で、本文は id で取得し、同一セッション内では一度しか組み立てません。
 すべての行為は**タグ付きイベント**、すべての判断は**反例を持つゲート**、すべての収尾は**再計算可能なレシート**です。
 
-現行ビルドの実測：プロトコル領域 **27 行 / 7,379 token**、知識ツリー **19 / 40 / 65 / 1,422** ノード、
+現行ビルドの実測：プロトコル領域 **29 行 / 7,552 token**、知識ツリー **19 / 40 / 65 / 1,422** ノード、
 意思決定ツリー **18 / 23 / 35 / 57**（56 件、0 空白・0 孤児）、内部テスト **1453 / 1453**。
 参考実行（2026-10-30）：実長セッションのプレフィックスキャッシュ命中 **99.1 %**、423 ターンの**セッション間引き継ぎブロック**は
 **45,888 → 16,599 文字（−64 %）**（全タスクが概要 1 行を保持）。
@@ -61,7 +63,7 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 |---|---|---|
 | **単一セッション** | 1 プロセスが 1 ストリームを所有。`/reset` が終了の唯一の手段。`start` が前回の末態から次を開く | `--stream` は常に 1 ファイル。再開・再生は**位置**の意味論で、マージではない |
 | **透明** | 追記専用イベント。`Tag` が同一性。プロンプトは計算されたオブジェクト | 12 モジュール、モジュール別の寄与バイトが画面に出る（`(Cached) / (Active) / (Runtime)`） |
-| **経済的** | 常駐は L1 のみ。L2–L4 は id 取得。1 ターン 1 回組み立て。安定プレフィックスは書き換えない | プロトコル **7,379 token**（予算 7,200）、キャッシュ命中 **99.1 %**（296,225 / 293,632 —— 2026-10-30 実行） |
+| **経済的** | 常駐は L1 のみ。L2–L4 は id 取得。1 ターン 1 回組み立て。安定プレフィックスは書き換えない | プロトコル **7,552 token**（予算 7,700）、キャッシュ命中 **99.1 %**（296,225 / 293,632 —— 2026-10-30 実行） |
 | **監査可能** | タグ・台帳・反例付きゲート・収尾レシート・意思決定レポート | **18** の block/report 検査、**242** 件の落とし穴配置宣言、レシート指紋は再計算可能 |
 
 以下はすべて、この表の背後にある仕組みです。
@@ -87,7 +89,7 @@ WhiteBox はこの四つに、規律ではなく仕組みで答えます。
 | I2 | 履歴は追記のみ。書き換えも折り畳みもしない | 折り畳み経路が存在しない。境界ではセッションを換える |
 | I3 | 1 ターン = 1 回の組み立て。見せたものが送られたもの | `Assert.Same(preview.Request, client.LastRequest)` |
 | I4 | 同一ノード本文はセッション内で一度だけ。以後はポインタ | id 取得 + セッション内重複排除 |
-| I5 | すべての判断に、赤くできる反例がある | ゲート（実行時 18 検査 + 単体 1,459 件） |
+| I5 | すべての判断に、赤くできる反例がある | ゲート（実行時 18 検査 + 単体 1,462 件） |
 | I6 | 黙って飛ばさない。不正入力は位置付きで fail-closed | 行番号付き `InvalidDataException` |
 
 ---
@@ -220,10 +222,10 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 
 | 指標 | 値 |
 |---|---|
-| プロトコル領域 | v125 · 28 行 · 29,513 文字 · **7,379 token**（予算 7,500） |
+| プロトコル領域 | v127 · 29 行 · 30,207 文字 · **7,552 token**（予算 7,700） |
 | 知識ツリー | **19 / 40 / 65 / 1,422** ノード · 1,527 辺 · 孤児 0 |
 | 意思決定ツリー | **18 / 23 / 35 / 57** · **56 / 56** 収束 · 0 空白 · 0 孤児 |
-| テスト（内部ビルド） | **1,459 / 1,459** |
+| テスト（内部ビルド） | **1,462 / 1,462** |
 | テスト（公開スライス） | 同一スイートから**内部専用ゲート 2 件**を除いたもの（私有コーパスが必要） |
 | プレフィックスキャッシュ命中（実 296 k token のセッション） | **99.1 %**（293,632 / 296,225） |
 | セッション間引き継ぎブロック（423 ターン） | **45,888 → 16,599 文字（−64 %）** · 13 タスクすべてに概要行（旧形式は 10 件が「台帳のみ」） |
@@ -237,7 +239,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 
 両側とも**新規インストール**（WB は空ディレクトリへ `wcm setup`、OpenClaw は空の workspace と state）、同一プロバイダ・同一モデル `deepseek-v4-flash`・同一 thinking。8 タスク（算術 / 三読取 / 精密編集 / コマンド rc / ファイル作成 / 一括読取 / 大ファイル / 要約書込）、**N=3**、交互実行、各回前に材料を復元。
 
-| 指標（8 タスク・中央値） | WB 1.2.8 | OpenClaw（新規） |
+| 指標（8 タスク・中央値） | WB 1.3.0 | OpenClaw（新規） |
 |---|---|---|
 | 正解 | **24 / 24** | **24 / 24** |
 | 実時間合計 | **64.2 s** | 76.5 s |
@@ -261,7 +263,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 ```bash
 cd kernel
 dotnet build AgentRuntime.slnx -c Release          # エラー 0
-dotnet test tests/AgentRuntime.Tests -c Release    # 1,459 件（内部専用 2 件は私有コーパスが必要）
+dotnet test tests/AgentRuntime.Tests -c Release    # 1,462 件（内部専用 2 件は私有コーパスが必要）
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --protocol-show
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check whitebox/workspace
 ```
@@ -284,6 +286,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.2.8-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.2.8-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.2.8/deploy-manager-1.2.8-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.3.0-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.3.0-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-winx64.tar.gz.sha256)
