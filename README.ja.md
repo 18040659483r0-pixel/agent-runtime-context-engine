@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.3.0
+# Agent Runtime / WhiteBox · 1.3.1
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.0.ja.md](beta/RELEASE-1.3.0.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.1.ja.md](beta/RELEASE-1.3.1.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
 本書は現行実装の**包括的な設計・納品レポート**です。前版との差分ではありません。
 システムが**今日なにであるか**、なにを保証するか、そして各保証が**どう測られるか**を記述します。
 
-## デプロイ（現行 1.3.0）
+## デプロイ（現行 1.3.1）
 
-Release から **deploy-manager-1.3.0-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.3.1-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.3.0-<platform>.tar.gz
-cd deploy-manager-1.3.0-<platform>
+tar -xzf deploy-manager-1.3.1-<platform>.tar.gz
+cd deploy-manager-1.3.1-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -27,14 +27,14 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.3.0 の新機能（beta）
+## 1.3.1 の新機能（beta）
 
-- **プロトコル v127 —— Skill 知識の統合**：第 29 条ですべての呼び出し可能な能力を Skill とし、必要時に 1 ファイル（`runtime-skill-knowledge.md`、Schema-Version 2）を読みます。登録 ≠ 習得。破壊・システム・ネットワーク操作は承認が必要。
-- **新モジュール `runtime-skill-knowledge`**（ゼロ注入、13 modules）と `tools/skill-knowledge`（check/list/show/selftest）。プロトコル領域 **29 行 / 30,207 文字 / 7,552 token**（ゲート 7,700）。
-- **`found` をリストとして解析**。長い返答がカードに `[TAIL]` / `[DRAFT]` 本文を漏らしません。
-- **初回クローズアウトが通る**：水位はテンプレートから補完。実行時ファイル名は ASCII（`memory/closeout-watermark.md`）、旧名は読み取り専用で互換。
-- **update が新モジュールを組み込み**（テンプレート順・誤配置は自動修正）。ロールバックと自検失敗時の自動ロールバックは従来どおり。
-- 全テスト **1,462 / 1,462**、配置スイート **22 / 22**。
+- **`think` をカードに**：provider の `reasoning_content` をそのターンの意図/結果の前に表示。逐字表示・モデルへは返送しない。表示後 30 秒で折りたたみ（追記時は自動展開し、追記分だけ再生）。
+- **1 キー 3 状態**：`·` / `` ` `` で 展開 → 折りたたみ → 非表示 → 展開。現在カードと履歴カードが同期。
+- **`/think off|low|high|max`**：DeepSeek 口径（medium なし）。セッション内で即時有効、次のリクエストから適用。`/think` で現在値。
+- **IDE 風補完**：`/` で全パネルコマンド、`/think ` で四档。↑↓ 選択、Tab 補完、Esc 閉じる。コマンドとスラッシュはキーワード色。
+- **ステータスバー**：重複する `model thinking…` と `this task N tok` を削除。経過時間とアニメーションは右端。
+- 逐字速度：実測 tok/s × 3 × **0.1**。全テスト **1,495 / 1,495**、配置スイート **22 / 22**。
 
 ## 要旨
 
@@ -89,7 +89,7 @@ WhiteBox はこの四つに、規律ではなく仕組みで答えます。
 | I2 | 履歴は追記のみ。書き換えも折り畳みもしない | 折り畳み経路が存在しない。境界ではセッションを換える |
 | I3 | 1 ターン = 1 回の組み立て。見せたものが送られたもの | `Assert.Same(preview.Request, client.LastRequest)` |
 | I4 | 同一ノード本文はセッション内で一度だけ。以後はポインタ | id 取得 + セッション内重複排除 |
-| I5 | すべての判断に、赤くできる反例がある | ゲート（実行時 18 検査 + 単体 1,462 件） |
+| I5 | すべての判断に、赤くできる反例がある | ゲート（実行時 18 検査 + 単体 1,495 件） |
 | I6 | 黙って飛ばさない。不正入力は位置付きで fail-closed | 行番号付き `InvalidDataException` |
 
 ---
@@ -225,7 +225,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 | プロトコル領域 | v127 · 29 行 · 30,207 文字 · **7,552 token**（予算 7,700） |
 | 知識ツリー | **19 / 40 / 65 / 1,422** ノード · 1,527 辺 · 孤児 0 |
 | 意思決定ツリー | **18 / 23 / 35 / 57** · **56 / 56** 収束 · 0 空白 · 0 孤児 |
-| テスト（内部ビルド） | **1,462 / 1,462** |
+| テスト（内部ビルド） | **1,495 / 1,495** |
 | テスト（公開スライス） | 同一スイートから**内部専用ゲート 2 件**を除いたもの（私有コーパスが必要） |
 | プレフィックスキャッシュ命中（実 296 k token のセッション） | **99.1 %**（293,632 / 296,225） |
 | セッション間引き継ぎブロック（423 ターン） | **45,888 → 16,599 文字（−64 %）** · 13 タスクすべてに概要行（旧形式は 10 件が「台帳のみ」） |
@@ -239,7 +239,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 
 両側とも**新規インストール**（WB は空ディレクトリへ `wcm setup`、OpenClaw は空の workspace と state）、同一プロバイダ・同一モデル `deepseek-v4-flash`・同一 thinking。8 タスク（算術 / 三読取 / 精密編集 / コマンド rc / ファイル作成 / 一括読取 / 大ファイル / 要約書込）、**N=3**、交互実行、各回前に材料を復元。
 
-| 指標（8 タスク・中央値） | WB 1.3.0 | OpenClaw（新規） |
+| 指標（8 タスク・中央値） | WB 1.3.1 | OpenClaw（新規） |
 |---|---|---|
 | 正解 | **24 / 24** | **24 / 24** |
 | 実時間合計 | **64.2 s** | 76.5 s |
@@ -263,7 +263,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 ```bash
 cd kernel
 dotnet build AgentRuntime.slnx -c Release          # エラー 0
-dotnet test tests/AgentRuntime.Tests -c Release    # 1,462 件（内部専用 2 件は私有コーパスが必要）
+dotnet test tests/AgentRuntime.Tests -c Release    # 1,495 件（内部専用 2 件は私有コーパスが必要）
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --protocol-show
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check whitebox/workspace
 ```
@@ -286,6 +286,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.3.0-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.3.0-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.3.1-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.3.1-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-winx64.tar.gz.sha256)
