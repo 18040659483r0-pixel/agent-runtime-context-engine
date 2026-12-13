@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.3.0
+# Agent Runtime / WhiteBox · 1.3.1
 
-> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.3.0.zh-CN.md](beta/RELEASE-1.3.0.zh-CN.md)
+> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.3.1.zh-CN.md](beta/RELEASE-1.3.1.zh-CN.md)
 
 **一个把「透明、节省、可审计」做成可比对读数、并且是单会话的 Agent 运行时。**
 
 本文是当前实现的全面设计与交付报告，不是相对上一版的增量说明：它描述系统**今天是什么**、保证了什么，
 以及每一条保证**怎么被量出来**。
 
-## 部署（当前 1.3.0）
+## 部署（当前 1.3.1）
 
-从 Release 下载 **deploy-manager-1.3.0-<platform>.tar.gz**，然后：
+从 Release 下载 **deploy-manager-1.3.1-<platform>.tar.gz**，然后：
 
 两个包：**macos-arm64** 与 **winx64** —— 按系统选用。
 
 > **从旧 beta 升级？** 用 `dotnet wcm.dll setup --target <目录> --update --yes` 才能保留 `whitebox/workspace`；不要覆盖安装。
 
 ```bash
-tar -xzf deploy-manager-1.3.0-<platform>.tar.gz
-cd deploy-manager-1.3.0-<platform>
+tar -xzf deploy-manager-1.3.1-<platform>.tar.gz
+cd deploy-manager-1.3.1-<platform>
 dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 ./run.sh                  # Windows 用 run.cmd
 ```
@@ -27,14 +27,14 @@ dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 
 ---
 
-## 1.3.0 新增（beta）
+## 1.3.1 新增（beta）
 
-- **协议 v127 —— Skill 知识统一**：第 29 条把可调用能力统一为 Skill，按需读一份 `runtime-skill-knowledge.md`（Schema-Version 2）；注册 ≠ 掌握；破坏/系统/网络动作仍走授权。
-- **新模块 `runtime-skill-knowledge`**（零注入，13 modules）+ `tools/skill-knowledge`（check/list/show/selftest）。协议区 **29 行 / 30,207 字符 / 7,552 token**（闸门 7,700）。
-- **`found` 按列表解析**；长回复不再把 `[TAIL]` / `[DRAFT]` 正文漏到卡上。
-- **首次收尾即可通过**：水位改为模板补种；运行时文件名 ASCII（`memory/closeout-watermark.md`），旧名只读兼容。
-- **update 会挂载新模块**（按模板次序，错位自愈）；回退与自检失败自动回退不变。
-- 全量 **1,462 / 1,462**；部署套件 **22 / 22**。
+- **think 上卡**：provider 的 `reasoning_content` 展示在该轮意图/结果之前，逐字显示、绝不回灌；吐完 30 秒倒计时后折叠（旧块被追加时自动展开、只重播新增部分）。
+- **一个键三档**：`·` / `` ` `` 循环 展开 → 折叠 → 不显示 → 展开，当前卡与历史卡同步。
+- **`/think off|low|high|max`**：DeepSeek 口径（无 medium），本会话立即生效，下一轮请求应用；`/think` 看当前档。
+- **IDE 式补全**：输入 `/` 列全部面板命令、`/think ` 列四档；↑↓ 选择、Tab 补全、Esc 关闭；命令与斜杠用关键词色。
+- **状态栏**：去掉重复的 `model thinking…` 与 `this task N tok`；用时与动画在最右端。
+- 吐字速度：实测 tok/s × 3 × **0.1**。全量 **1,495 / 1,495**；部署套件 **22 / 22**。
 
 ## 摘要
 
@@ -86,7 +86,7 @@ WhiteBox 对这四条各给一个机制，而不是一句纪律。
 | I2 | 历史只追加，绝不重写或折叠 | 代码里不存在折叠路径；到边界是换会话，不是压缩 |
 | I3 | 一轮 = 一次组装；给人看的那份就是发出去的那份 | `Assert.Same(preview.Request, client.LastRequest)` |
 | I4 | 同一节点正文每会话最多拼一次，之后只给指针 | 按 id 取 + 会话内去重 |
-| I5 | 每个判断都有能把它判红的负例 | 闸门（18 项运行时检查 + 1,462 条单测） |
+| I5 | 每个判断都有能把它判红的负例 | 闸门（18 项运行时检查 + 1,495 条单测） |
 | I6 | 不静默跳过：坏输入带着位置 fail-closed | 解析层带行号的 `InvalidDataException` |
 
 ---
@@ -219,7 +219,7 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 | 协议区 | v127 · 29 行 · 30,207 字符 · **7,552 token**（预算 7,700） |
 | 知识树 | **19 / 40 / 65 / 1,422** 节点 · 1,527 条边 · 0 孤儿 |
 | 决策树 | **18 / 23 / 35 / 57** · **56 / 56** 已收敛 · 0 空档 · 0 孤儿 |
-| 测试（内部构建） | **1,462 / 1,462** |
+| 测试（内部构建） | **1,495 / 1,495** |
 | 测试（公开切片） | 同一套减去 **2 条内部专属闸门**（需要私有坑集） |
 | 前缀缓存命中（真实 296 k token 会话） | **99.1 %**（293,632 / 296,225） |
 | 跨 session 交接段（423 轮） | **45,888 → 16,599 字符（−64 %）** · 13 个 task 全部保留概要（旧格式有 10 个只剩「只留账」） |
@@ -233,7 +233,7 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 
 两侧都是**全新安装**（WB 用 `wcm setup` 装进空目录；OpenClaw 用空 workspace 与空 state），同 provider、同模型 `deepseek-v4-flash`、同 thinking。8 题（算术 / 三读数 / 精确改 / 命令 rc / 建文件 / 批量读 / 大文件 / 汇总写文件），**N=3**、交错跑，跑前还原材料。
 
-| 指标（8 题 · 中位） | WB 1.3.0 | OpenClaw（全新） |
+| 指标（8 题 · 中位） | WB 1.3.1 | OpenClaw（全新） |
 |---|---|---|
 | 正确性 | **24 / 24** | **24 / 24** |
 | 墙钟合计 | **64.2 s** | 76.5 s |
@@ -257,7 +257,7 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 ```bash
 cd kernel
 dotnet build AgentRuntime.slnx -c Release          # 0 错误
-dotnet test tests/AgentRuntime.Tests -c Release    # 1,462 条（2 条内部专属需私有语料）
+dotnet test tests/AgentRuntime.Tests -c Release    # 1,495 条（2 条内部专属需私有语料）
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --protocol-show
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check whitebox/workspace
 ```
@@ -280,6 +280,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.3.0-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.3.0-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.3.1-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.3.1-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-winx64.tar.gz.sha256)
