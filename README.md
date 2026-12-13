@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.3.0
+# Agent Runtime / WhiteBox · 1.3.1
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.3.0.md](beta/RELEASE-1.3.0.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.3.1.md](beta/RELEASE-1.3.1.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -8,17 +8,17 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
-## Deployment (current: 1.3.0)
+## Deployment (current: 1.3.1)
 
-Download **deploy-manager-1.3.0-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.3.1-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.3.0-<platform>.tar.gz
-cd deploy-manager-1.3.0-<platform>
+tar -xzf deploy-manager-1.3.1-<platform>.tar.gz
+cd deploy-manager-1.3.1-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -28,14 +28,14 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
-## New in 1.3.0 (beta)
+## New in 1.3.1 (beta)
 
-- **Protocol v127 — unified Skill knowledge.** Rule 29 makes every callable capability a Skill and injects one on-demand file (`runtime-skill-knowledge.md`, Schema-Version 2); registered ≠ mastered; destructive/system/network actions still require authorization.
-- **New module `runtime-skill-knowledge`** (zero injection, 13 modules total) plus `tools/skill-knowledge` (check/list/show/selftest). Protocol zone: **29 lines / 30,207 chars / 7,552 tokens** (gate 7,700).
-- **`found` lists parse as lists**; long replies no longer leak `[TAIL]` / `[DRAFT]` text onto the card.
-- **First closeout works** — the watermark is seeded; runtime filenames are ASCII (`memory/closeout-watermark.md`) with read-only legacy compatibility.
-- **Update mounts new modules** in template order (self-healing misplaced entries); rollback and automatic rollback on failed self-test unchanged.
-- Full suite **1,462 / 1,462**; deployment suite **22 / 22**.
+- **`think` on the card** — the provider's `reasoning_content` is shown before that turn's intent/result, typewriter-revealed, never fed back; after 30 s it folds to a summary (re-opening and replaying only new text if the block grows).
+- **One key, three states** — `·` / `` ` `` cycles expand → collapse → hide → expand, on the live card and on history.
+- **`/think off|low|high|max`** — DeepSeek levels (no medium), live for the session, applied on the next request; `/think` shows the current level.
+- **IDE-style completion** — type `/` for all panel commands, `/think ` for its levels; ↑/↓, Tab, Esc; commands and slashes in the keyword color.
+- **Status bar** — no duplicated `model thinking…`, no `this task N tok`; elapsed time and the animation sit at the right edge.
+- Typewriter speed: provider tok/s × 3 × **0.1**. Full suite **1,495 / 1,495**; deployment suite **22 / 22**.
 
 ## Abstract
 
@@ -52,7 +52,7 @@ writes a **receipt** that can be recomputed.
 
 The delivered result on the current build: protocol zone **29 lines / 7,552 tokens**; knowledge tree
 **19 / 40 / 65 / 1,422** nodes; decision tree **18 / 23 / 35 / 57** (56 decisions, 0 gaps · 0 orphans);
-**1,462 / 1,462** internal tests green. In the reference run (2026-10-30): **99.1 %** prefix-cache hit over a real
+**1,495 / 1,495** internal tests green. In the reference run (2026-10-30): **99.1 %** prefix-cache hit over a real
 long session; the cross-session handoff block for a 423-turn session shrank **45,888 → 16,599 characters (−64 %)** while every task kept a summary line.
 
 ---
@@ -96,7 +96,7 @@ WhiteBox answers each with a mechanism, not a discipline.
 | I2 | History is append-only; nothing is rewritten or folded | no fold code path exists; window gate closes a session instead |
 | I3 | One turn = one assembly; the object shown is the object sent | `Assert.Same(preview.Request, client.LastRequest)` |
 | I4 | A node body is assembled at most once per session; later hits return a pointer | fetch-by-id + in-session dedupe |
-| I5 | Every judgement has a negative example that turns it red | gate suites (18 runtime checks + 1,462 unit tests) |
+| I5 | Every judgement has a negative example that turns it red | gate suites (18 runtime checks + 1,495 unit tests) |
 | I6 | Nothing is silently skipped: bad input fails closed with a location | parser-level `InvalidDataException` with line numbers |
 
 ---
@@ -246,7 +246,7 @@ closeout figures are from the reference run on 2026-10-30 (they are load/latency
 | Protocol zone | v127 · 29 lines · 30,207 chars · **7,552 tokens** (budget 7,700) |
 | Knowledge tree | **19 / 40 / 65 / 1,422** nodes · 1,527 edges · 0 orphans |
 | Decision tree | **18 / 23 / 35 / 57** · **56 / 56** converged · 0 gaps · 0 orphans |
-| Tests (internal build) | **1,462 / 1,462** |
+| Tests (internal build) | **1,495 / 1,495** |
 | Tests (public slice) | same suite minus **2 internal-only gates** (they require the private pitfall corpus) |
 | Prefix-cache hit (real 296 k-token session) | **99.1 %** (293,632 / 296,225) |
 | Cross-session handoff block (423 turns) | **45,888 → 16,599 chars (−64 %)** · all 13 tasks keep a summary line (old format left 10 of 13 as “see ledger only”) |
@@ -260,7 +260,7 @@ Reproducing any row requires only the repository and the commands in §7.
 
 Both sides were **fresh installs** (WB via `wcm setup` into an empty directory; OpenClaw with an empty workspace and state), same provider and model `deepseek-v4-flash`, same thinking level. 8 tasks (arithmetic, exact reads, precise edit, command rc, file creation, batch read, large file, summary write), **N=3**, interleaved, materials restored before each run.
 
-| Metric (8 tasks, medians) | WB 1.3.0 | OpenClaw (fresh) |
+| Metric (8 tasks, medians) | WB 1.3.1 | OpenClaw (fresh) |
 |---|---|---|
 | Correctness | **24 / 24** | **24 / 24** |
 | Wall clock, total | **64.2 s** | 76.5 s |
@@ -288,7 +288,7 @@ Both sides were **fresh installs** (WB via `wcm setup` into an empty directory; 
 ```bash
 cd kernel
 dotnet build AgentRuntime.slnx -c Release          # 0 errors
-dotnet test tests/AgentRuntime.Tests -c Release    # 1,462 tests (2 internal-only gates need the private corpus)
+dotnet test tests/AgentRuntime.Tests -c Release    # 1,495 tests (2 internal-only gates need the private corpus)
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --protocol-show
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check whitebox/workspace
 ```
@@ -312,6 +312,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.3.0-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.3.0-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.0/deploy-manager-1.3.0-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.3.1-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.3.1-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.1/deploy-manager-1.3.1-winx64.tar.gz.sha256)
