@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.3.3
+# Agent Runtime / WhiteBox · 1.3.4
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.3.ja.md](beta/RELEASE-1.3.3.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.4.ja.md](beta/RELEASE-1.3.4.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
 本書は現行実装の**包括的な設計・納品レポート**です。前版との差分ではありません。
 システムが**今日なにであるか**、なにを保証するか、そして各保証が**どう測られるか**を記述します。
 
-## デプロイ（現行 1.3.3）
+## デプロイ（現行 1.3.4）
 
-Release から **deploy-manager-1.3.3-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.3.4-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.3.3-<platform>.tar.gz
-cd deploy-manager-1.3.3-<platform>
+tar -xzf deploy-manager-1.3.4-<platform>.tar.gz
+cd deploy-manager-1.3.4-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -27,14 +27,13 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.3.3 の新機能（beta）
+## 1.3.4 の新機能（beta）
 
-- **プロトコル v130 —— 作業の前に登録済みスキルを確認**：第 29 条を変更——操作の前にスキル登録簿を読む。登録済みのスキルが作業をカバーしていれば、それを使って従う。どのスキルを読むかを `[PLAN]` 行に明記する。登録簿は既定で読み取り専用。
-- **インスタンス状態は自分のインスタンス内だけ**：`InstanceState` を新設——ウォーターマーク、スナップショット、フォーカス、テール、ドラフト、ハンドオーバー、承認/結果の全文、UI 設定、事前承認、クラッシュ現場、セッションポインタ、リモートエンドポイント、フォント/終了/入力記録、サンドボックスプロファイル、ワーカーのホームを `<設定ディレクトリ>/state/` の下へ（`~/.agentruntime/` には書かない）。
-- **リモートエンドポイントをインスタンス名で分ける**：リモート制御に入るにはインスタンス名が必須 `remote_control_mode{state:on,instance:<名前>}` → `state/remote-tool/face-<名前>.sock` を生成、終了で削除。名前が無い ⇒ 拒否。
-- **追加能力スロット（既定オフ）**：能力パッケージ（`capability.xml`）、ツール `capability{verb,id}`、`[CAP]` セクション。
-- **並列テストの断続的失敗を修正**：状態ルートを呼び出しフローごとに（AsyncLocal）。サンドボックスのプロファイルキャッシュをパスごとに。
-- 全体：macOS **1,527 通過 / 既知の環境起因の失敗 4 件**、Windows x64 **1,517 通過 / 0 失敗 / 14 スキップ**。配備スイート mac 全件、win D1+D9 PASS。
+- **Anthropic Messages API プロトコル** —— 新プロトコル `anthropic-messages`（`POST {base}/v1/messages`）、API キー認証（`x-api-key` / `bearer` / `both`）。`config.xml` の `<Provider>` だけで選びます。BaseUrl は `/v1` の有無どちらでも `/v1/messages` に正規化。コーデック：トップレベル `system`、コンテンツブロック（`thinking` / `tool_use` / `tool_result`、`signature` 往復）、`input_schema` ツール、`stop_reason` 正規化、4 項目の使用量。SSE はブロック index ごとにスロット、`input_json_delta` はブロック終了時に解析。エラー：401/403/404/400 はリトライなし、429/529 は `retry-after` を尊重してバックオフ。**オフラインのフィクスチャのみ（34 件）：実際の Anthropic リクエストは未送信。**
+- **Anthropic の思考レベルはモデル世代別** —— 既定 `low`。Claude 4.6+ / 5.x / Fable は適応思考（`thinking: {type: "adaptive"}`）＋ `output_config.effort`。Claude 4.5 以前は静的 low 予算（`budget_tokens: 1024`、`max_tokens` 未満）。レベルは**セッション内でロック**（`LockThinkingInSession`）され、`/think` は拒否。変更は `wcm config --think` または `config.xml` の直接編集で。
+- **デプロイマネージャ** —— `wcm setup` のプロバイダに Anthropic を追加（`--protocol anthropic|openai-compatible`）、`ThinkingLevel` と `LockThinkingInSession` を書き込み。`wcm config --protocol anthropic --think low|medium|high` で再インストールせずに変更。
+- **TUI2 コンテキストビュー（Shift+Tab）** —— 読み取り専用：常駐の L1 法則、本セッションで読み込んだノード、読んだスキルカード、フォーカス節。
+- 全テスト：macOS **1,570 通過 / 既知の環境起因の失敗 4 件**、Anthropic フィクスチャ **34/34**、デプロイスイート全項目 PASS、`release-check` 両パッケージ PASS。
 
 ## 要旨
 
@@ -48,7 +47,7 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 すべての行為は**タグ付きイベント**、すべての判断は**反例を持つゲート**、すべての収尾は**再計算可能なレシート**です。
 
 現行ビルドの実測：プロトコル領域 **30 行 / 7,716 token**、知識ツリー **19 / 40 / 65 / 1,422** ノード、
-意思決定ツリー **18 / 23 / 35 / 57**（56 件、0 空白・0 孤児）、内部テスト **1,527 passed / 4 known macOS-only failures (Windows x64: 1,517 passed / 0 failed)**。
+意思決定ツリー **18 / 23 / 35 / 57**（56 件、0 空白・0 孤児）、内部テスト **1,570 passed / 4 known macOS-only failures (Windows x64: 1,570 passed / 0 failed)**。
 参考実行（2026-10-30）：実長セッションのプレフィックスキャッシュ命中 **99.1 %**、423 ターンの**セッション間引き継ぎブロック**は
 **45,888 → 16,599 文字（−64 %）**（全タスクが概要 1 行を保持）。
 
@@ -134,7 +133,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 - L4 は証拠層：逐語・追記のみ、各項目に `src=` アンカー。
 - ノード id は正規形（`L<層>-<短名[a-z0-9]{2,16}>-<三桁連番>`）。規格外のマーカーは**解析エラー**で、飛ばしません。
 
-現在の参考コーパス：知識 **19 / 40 / 65 / 1,422** ノード（1,527 辺）、意思決定 **18 / 23 / 35 / 57**（56 件）。
+現在の参考コーパス：知識 **19 / 40 / 65 / 1,422** ノード（1,570 辺）、意思決定 **18 / 23 / 35 / 57**（56 件）。
 
 ### 3.4 十二のモジュール、一度の組み立て
 
@@ -223,9 +222,9 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 | 指標 | 値 |
 |---|---|
 | プロトコル領域 | v130 · 30 行 · 30,862 文字 · **7,716 token**（予算 7,800） |
-| 知識ツリー | **19 / 40 / 65 / 1,422** ノード · 1,527 辺 · 孤児 0 |
+| 知識ツリー | **19 / 40 / 65 / 1,422** ノード · 1,570 辺 · 孤児 0 |
 | 意思決定ツリー | **18 / 23 / 35 / 57** · **56 / 56** 収束 · 0 空白 · 0 孤児 |
-| テスト（内部ビルド） | **1,527 passed / 4 known macOS-only failures (Windows x64: 1,517 passed / 0 failed)** |
+| テスト（内部ビルド） | **1,570 passed / 4 known macOS-only failures (Windows x64: 1,570 passed / 0 failed)** |
 | テスト（公開スライス） | 同一スイートから**内部専用ゲート 2 件**を除いたもの（私有コーパスが必要） |
 | プレフィックスキャッシュ命中（実 296 k token のセッション） | **99.1 %**（293,632 / 296,225） |
 | セッション間引き継ぎブロック（423 ターン） | **45,888 → 16,599 文字（−64 %）** · 13 タスクすべてに概要行（旧形式は 10 件が「台帳のみ」） |
@@ -239,7 +238,7 @@ L1 法則 → L2 問いの形 → L3 処理単位 → L4 逐語証拠
 
 両側とも**新規インストール**（WB は空ディレクトリへ `wcm setup`、OpenClaw は空の workspace と state）、同一プロバイダ・同一モデル `deepseek-v4-flash`・同一 thinking。8 タスク（算術 / 三読取 / 精密編集 / コマンド rc / ファイル作成 / 一括読取 / 大ファイル / 要約書込）、**N=3**、交互実行、各回前に材料を復元。
 
-| 指標（8 タスク・中央値） | WB 1.3.3 | OpenClaw（新規） |
+| 指標（8 タスク・中央値） | WB 1.3.4 | OpenClaw（新規） |
 |---|---|---|
 | 正解 | **24 / 24** | **24 / 24** |
 | 実時間合計 | **64.2 s** | 76.5 s |
@@ -286,6 +285,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.3.3-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.3/deploy-manager-1.3.3-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.3.3-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.3/deploy-manager-1.3.3-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.3/deploy-manager-1.3.3-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.3/deploy-manager-1.3.3-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.3.4-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.3.4-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-winx64.tar.gz.sha256)
