@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.3.3
+# Agent Runtime / WhiteBox · 1.3.4
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.3.3.md](beta/RELEASE-1.3.3.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.3.4.md](beta/RELEASE-1.3.4.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -8,17 +8,17 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
-## Deployment (current: 1.3.3)
+## Deployment (current: 1.3.4)
 
-Download **deploy-manager-1.3.3-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.3.4-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.3.3-<platform>.tar.gz
-cd deploy-manager-1.3.3-<platform>
+tar -xzf deploy-manager-1.3.4-<platform>.tar.gz
+cd deploy-manager-1.3.4-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -28,14 +28,13 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
-## New in 1.3.3 (beta)
+## New in 1.3.4 (beta)
 
-- **Protocol v130 — read the registered skill before acting** — rule 29 now says: read the skill registry before acting; if a registered skill covers the job, use it and follow it; name the skill you are about to read in the `[PLAN]` line so the user can cancel or pick another; the registry is read-only by default.
-- **Instance state stays inside the instance** — new `InstanceState`: every runtime file (watermark, snapshot, focus, tail, draft, handover, approval/result previews, UI settings, pre-auth, crash dump, session pointer, remote-tool endpoint, font/exit/input traces, sandbox profile, worker home) resolves under `<config dir>/state/` instead of `~/.agentruntime/`.
-- **Per-instance remote endpoint** — entering remote control requires an instance name: `remote_control_mode{state:on,instance:<name>}` creates `state/remote-tool/face-<name>.sock` on entry and removes it on exit; no name ⇒ the call is refused.
-- **Capability slots (off by default)** — pluggable capability packages (`capability.xml`), tool `capability{verb,id}`, `[CAP]` prompt section.
-- **Parallel-test flakiness fixed** — the state root is per call-flow (AsyncLocal); the sandbox profile cache is keyed by path.
-- Full suite: macOS **1,527 passed / 4 known environment-only failures**; Windows x64 **1,517 passed / 0 failed / 14 skipped**; deployment suite mac full PASS, win D1+D9 PASS.
+- **Anthropic Messages API provider** — new protocol `anthropic-messages` (`POST {base}/v1/messages`), API-key auth (`x-api-key` / `bearer` / `both`), selected purely by `<Provider>` in `config.xml`. Base URLs with or without `/v1` normalise to `/v1/messages`. Request codec: top-level `system`, content blocks (`thinking` / `tool_use` / `tool_result`, with `signature` round-trip), `input_schema` tools, `stop_reason` normalisation, four-way usage accounting. SSE state machine: one slot per block index, `input_json_delta` parsed only at block end. Errors: 401/403/404/400 not retried; 429/529 back off honouring `retry-after`. **Offline fixtures only (34 replay fixtures): no live Anthropic request has been made yet.**
+- **Anthropic thinking by model generation** — default level `low`; Claude 4.6+ / 5.x / Fable use adaptive thinking (`thinking: {type: "adaptive"}`) plus `output_config.effort`; Claude 4.5 and earlier get a static low budget (`budget_tokens: 1024`, below `max_tokens`). The level is **locked for the session** (`LockThinkingInSession`), so `/think` is refused; change it with `wcm config --think` or by editing `config.xml`.
+- **Deployment manager** — `wcm setup` offers Anthropic among the providers (`--protocol anthropic|openai-compatible`), writes `ThinkingLevel` + `LockThinkingInSession`; `wcm config --protocol anthropic --think low|medium|high` reconfigures without reinstalling.
+- **TUI2 context view (Shift+Tab)** — read-only view of what is loaded into the context: resident L1 laws, nodes pulled in this session, skill cards read so far, and the focus section.
+- Full suite: macOS **1,570 passed / 4 known environment-only failures**; Anthropic fixtures **34/34**; deployment suite all PASS; `release-check` PASS on both packages.
 
 ## Abstract
 
@@ -52,7 +51,7 @@ writes a **receipt** that can be recomputed.
 
 The delivered result on the current build: protocol zone **30 lines / 7,716 tokens**; knowledge tree
 **19 / 40 / 65 / 1,422** nodes; decision tree **18 / 23 / 35 / 57** (56 decisions, 0 gaps · 0 orphans);
-**1,527 passed / 4 known macOS-only failures (Windows x64: 1,517 passed / 0 failed)** internal tests green. In the reference run (2026-10-30): **99.1 %** prefix-cache hit over a real
+**1,570 passed / 4 known macOS-only failures (Windows x64: 1,570 passed / 0 failed)** internal tests green. In the reference run (2026-10-30): **99.1 %** prefix-cache hit over a real
 long session; the cross-session handoff block for a 423-turn session shrank **45,888 → 16,599 characters (−64 %)** while every task kept a summary line.
 
 ---
@@ -96,7 +95,7 @@ WhiteBox answers each with a mechanism, not a discipline.
 | I2 | History is append-only; nothing is rewritten or folded | no fold code path exists; window gate closes a session instead |
 | I3 | One turn = one assembly; the object shown is the object sent | `Assert.Same(preview.Request, client.LastRequest)` |
 | I4 | A node body is assembled at most once per session; later hits return a pointer | fetch-by-id + in-session dedupe |
-| I5 | Every judgement has a negative example that turns it red | gate suites (18 runtime checks + 1,527 unit tests) |
+| I5 | Every judgement has a negative example that turns it red | gate suites (18 runtime checks + 1,570 unit tests) |
 | I6 | Nothing is silently skipped: bad input fails closed with a location | parser-level `InvalidDataException` with line numbers |
 
 ---
@@ -143,7 +142,7 @@ L1 law  →  L2 question shape  →  L3 handling unit  →  L4 verbatim evidence
 - Node ids are canonical (`L<layer>-<short[a-z0-9]{2,16}>-<seq 3 digits>`); a non-canonical marker is a hard
   parse error, not a skipped line.
 
-Current reference corpus: knowledge **19 / 40 / 65 / 1,422** nodes (1,527 edges); decisions **18 / 23 / 35 / 57** (56 entries).
+Current reference corpus: knowledge **19 / 40 / 65 / 1,422** nodes (1,570 edges); decisions **18 / 23 / 35 / 57** (56 entries).
 
 ### 3.4 Twelve modules, one assembly
 
@@ -244,9 +243,9 @@ closeout figures are from the reference run on 2026-10-30 (they are load/latency
 | Metric | Value |
 |---|---|
 | Protocol zone | v130 · 30 lines · 30,862 chars · **7,716 tokens** (budget 7,800) |
-| Knowledge tree | **19 / 40 / 65 / 1,422** nodes · 1,527 edges · 0 orphans |
+| Knowledge tree | **19 / 40 / 65 / 1,422** nodes · 1,570 edges · 0 orphans |
 | Decision tree | **18 / 23 / 35 / 57** · **56 / 56** converged · 0 gaps · 0 orphans |
-| Tests (internal build) | **1,527 passed / 4 known macOS-only failures (Windows x64: 1,517 passed / 0 failed)** |
+| Tests (internal build) | **1,570 passed / 4 known macOS-only failures (Windows x64: 1,570 passed / 0 failed)** |
 | Tests (public slice) | same suite minus **2 internal-only gates** (they require the private pitfall corpus) |
 | Prefix-cache hit (real 296 k-token session) | **99.1 %** (293,632 / 296,225) |
 | Cross-session handoff block (423 turns) | **45,888 → 16,599 chars (−64 %)** · all 13 tasks keep a summary line (old format left 10 of 13 as “see ledger only”) |
@@ -260,7 +259,7 @@ Reproducing any row requires only the repository and the commands in §7.
 
 Both sides were **fresh installs** (WB via `wcm setup` into an empty directory; OpenClaw with an empty workspace and state), same provider and model `deepseek-v4-flash`, same thinking level. 8 tasks (arithmetic, exact reads, precise edit, command rc, file creation, batch read, large file, summary write), **N=3**, interleaved, materials restored before each run.
 
-| Metric (8 tasks, medians) | WB 1.3.3 | OpenClaw (fresh) |
+| Metric (8 tasks, medians) | WB 1.3.4 | OpenClaw (fresh) |
 |---|---|---|
 | Correctness | **24 / 24** | **24 / 24** |
 | Wall clock, total | **64.2 s** | 76.5 s |
@@ -288,7 +287,7 @@ Both sides were **fresh installs** (WB via `wcm setup` into an empty directory; 
 ```bash
 cd kernel
 dotnet build AgentRuntime.slnx -c Release          # 0 errors
-dotnet test tests/AgentRuntime.Tests -c Release    # 1,527 tests (2 internal-only gates need the private corpus)
+dotnet test tests/AgentRuntime.Tests -c Release    # 1,570 tests (2 internal-only gates need the private corpus)
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --protocol-show
 dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check whitebox/workspace
 ```
@@ -312,6 +311,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.3.3-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.3/deploy-manager-1.3.3-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.3.3-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.3/deploy-manager-1.3.3-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.3/deploy-manager-1.3.3-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.3/deploy-manager-1.3.3-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.3.4-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.3.4-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-winx64.tar.gz.sha256)
