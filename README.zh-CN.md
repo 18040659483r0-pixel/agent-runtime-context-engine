@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.3.4
+# Agent Runtime / WhiteBox · 1.3.5
 
-> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.3.4.zh-CN.md](beta/RELEASE-1.3.4.zh-CN.md)
+> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.3.5.zh-CN.md](beta/RELEASE-1.3.5.zh-CN.md)
 
 **一个把「透明、节省、可审计」做成可比对读数、并且是单会话的 Agent 运行时。**
 
 本文是当前实现的全面设计与交付报告，不是相对上一版的增量说明：它描述系统**今天是什么**、保证了什么，
 以及每一条保证**怎么被量出来**。
 
-## 部署（当前 1.3.4）
+## 部署（当前 1.3.5）
 
-从 Release 下载 **deploy-manager-1.3.4-<platform>.tar.gz**，然后：
+从 Release 下载 **deploy-manager-1.3.5-<platform>.tar.gz**，然后：
 
 两个包：**macos-arm64** 与 **winx64** —— 按系统选用。
 
 > **从旧 beta 升级？** 用 `dotnet wcm.dll setup --target <目录> --update --yes` 才能保留 `whitebox/workspace`；不要覆盖安装。
 
 ```bash
-tar -xzf deploy-manager-1.3.4-<platform>.tar.gz
-cd deploy-manager-1.3.4-<platform>
+tar -xzf deploy-manager-1.3.5-<platform>.tar.gz
+cd deploy-manager-1.3.5-<platform>
 dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 ./run.sh                  # Windows 用 run.cmd
 ```
@@ -27,14 +27,15 @@ dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 
 ---
 
-## 1.3.4 新增（beta）
+## 1.3.5 新增（beta）
 
-- **Anthropic Messages API 协议**——新协议 `anthropic-messages`（`POST {base}/v1/messages`），API Key 鉴权（`x-api-key` / `bearer` / `both`），只在 `config.xml` 里靠 `<Provider>` 选择。BaseUrl 带不带 `/v1` 都归一到 `/v1/messages`。请求编解码：顶层 `system`、内容块（`thinking` / `tool_use` / `tool_result`，含 `signature` 往返）、`input_schema` 工具、`stop_reason` 归一、四项用量计数。SSE 状态机按块下标分槽，`input_json_delta` 到块结束才解析。错误：401/403/404/400 不重试；429/529 按 `retry-after` 退避。**仅离线夹具（34 条）：尚未发过真实 Anthropic 请求。**
-- **Anthropic 思考口径按模型代际**——默认 `low`；Claude 4.6+ / 5.x / Fable 走自适应思考（`thinking: {type: "adaptive"}`）加 `output_config.effort`；Claude 4.5 及更早给静态 low 预算（`budget_tokens: 1024`，小于 `max_tokens`）。档位**会话内锁定**（`LockThinkingInSession`），`/think` 被拒；改档用 `wcm config --think` 或手改 `config.xml`。
-- **部署管理器**——`wcm setup` 的 provider 选项里加了 Anthropic（`--protocol anthropic|openai-compatible`），写 `ThinkingLevel` + `LockThinkingInSession`；`wcm config --protocol anthropic --think low|medium|high` 可不重装改配置。
-- **TUI2 上下文视图（Shift+Tab）**——只读视图：常驻 L1 法则、本会话按需装入的节点、读过的技能卡、焦点一节。
-- 全量测试：macOS **1570 通过 / 4 条已知环境性失败**；Anthropic 夹具 **34/34**；部署套件全项 PASS；`release-check` 两包 PASS。
-
+- **意图 / 结果拆成原文 + 自定义版两层（协议 v132）** —— 每轮两条意图：`[PLAN-RAW]`（模型原话，不被 SOUL 等头部文件改写）+ `[PLAN-CUSTOM]`（可自定义版，默认白话）；结果同法 `[RESULT-RAW]` / `[RESULT-CUSTOM]`。旧 `[PLAN]` / `[RESULT]` 保留为兼容别名。
+- **`/original` 开关** —— TUI2 卡片上原话两行默认隐藏；`/original on|off`（不带参数切换）才显示，改完立刻重画卡片。
+- **think 全程开启、每轮各自成块** —— 续跑轮与运行时提示轮同样带 `reasoning_effort`；每轮 think 摘要在该轮区块独立显示（不再拼到卡顶）；每个 think 块尾部带灰字括号 `思考 N tok`（上游 `reasoning_tokens` 优先，否则估算）。
+- **决策报告页脚：新增词数拆开** —— `+N new tokens（未命中输入 X + 输出 Y）`，与 Tab 页上下文合计对得上。
+- **知识下钻指针补回** —— 常驻 L1 带 `下钻：L2-…`；按编号装载非 L4 节点带 `next: L3-…` / `next: L4-…`，模型才能写准 L4 的 `[PREFETCH]`。
+- **四层知识权重：分层刻度 + 沿祖先链同步** —— 一张 `knowledge/weights.xml` 管 L1~L4，每上一层跨 10 倍（L4 1~5 / L3 10~50 / L2 100~500 / L1 1000~5000；默认 3/30/300/3000；步长 1）。一个 L4 的命中/未命中/补救沿全部祖先同步 ±1；同一份只追加的 `weights-history.xml`。预取上限 8 → 100。
+- 全量：macOS **1,588 通过**；部署套件 D1–D8 全 PASS；`release-check` 两包 PASS。
 ## 摘要
 
 多数 Agent 运行时只优化能力，三件事不被计量：模型到底看到了什么、花了多少、运行时为什么这样做。
@@ -232,7 +233,7 @@ L1 法则  →  L2 问题形状  →  L3 处理单元  →  L4 逐字证据
 
 两侧都是**全新安装**（WB 用 `wcm setup` 装进空目录；OpenClaw 用空 workspace 与空 state），同 provider、同模型 `deepseek-v4-flash`、同 thinking。8 题（算术 / 三读数 / 精确改 / 命令 rc / 建文件 / 批量读 / 大文件 / 汇总写文件），**N=3**、交错跑，跑前还原材料。
 
-| 指标（8 题 · 中位） | WB 1.3.4 | OpenClaw（全新） |
+| 指标（8 题 · 中位） | WB 1.3.5 | OpenClaw（全新） |
 |---|---|---|
 | 正确性 | **24 / 24** | **24 / 24** |
 | 墙钟合计 | **64.2 s** | 76.5 s |
@@ -279,6 +280,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.3.4-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.3.4-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.4/deploy-manager-1.3.4-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.3.5-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.3.5-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-winx64.tar.gz.sha256)
