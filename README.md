@@ -8,15 +8,25 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
-## Two things that change how a large project feels
+## Three things that change how a large project feels
 
-**1) Skills — repeatable procedures are written down once.**
+**1) Skills — repeatable procedures written once, picked up again in the next session.**
 
-Every job that recurs (deploy a tree, cut a release, connect a machine) becomes a skill card: when to use it, the exact commands, the traps already hit. At session start the runtime injects the skill registry one entry at a time (`[skill] id · name — when to read · address`), and one skill's description enters the context only once per session — the card itself is read from disk by its address when the job actually comes up, not pasted in permanently. Next time the same work is done the same way: no re-derivation, no drift, no "it worked last time" folklore. A card is read-write: whoever uses it and finds it wrong fixes it on the spot and appends a revision line.
+Every job that recurs (sync a tree, cut a release, connect a machine) becomes a skill card: when to use it, the exact commands, the traps already hit, and what "done" looks like. At session start the runtime injects the skill registry one entry at a time (`[skill] id · name — when to read · address`); one skill's description enters the context once per session and the card body is read from disk by its address when the job actually comes up. Next time the work is done the same way: no re-derivation, no drift, no "it worked last time" folklore. A card is read-write — whoever uses it and finds it wrong fixes it on the spot and appends a revision line.
 
-**2) Knowledge prefetch — known mistakes are avoided before they are repeated.**
+Continuation across sessions is part of the same idea. A new session does not start from zero: it starts from the previous end state. The board and the draft (R4 / R5) are carried over, the per-turn ledger keeps one line each (intent / result / terminal / what is still open), and the skill card says what the finish line is. Nobody hunts for "where did we leave off" — the state is in front of the model before the first token.
 
-Pitfalls, findings and decisions live in a four-layer library (law → question shape → handling unit → verbatim evidence); only layer 1 is resident, the rest is fetched by id. Before a task does anything it writes a `[PREFETCH]` line naming the ids it expects to need, and the runtime expands an L2/L3 id into its children. A task that reaches for a tool without having loaded any knowledge is bounced back once, with copyable candidate ids. The per-task prefetch quota follows the hit rate (lower under 50 %, higher over 75 %). On a large project this is what the model actually feels: it does not walk into the same wall twice, and it does not re-invent a workaround that was already paid for.
+**2) Knowledge prefetch — known mistakes avoided before they repeat, and a library that maintains itself.**
+
+Pitfalls, findings and decisions live in a four-layer library (law → question shape → handling unit → verbatim evidence); only layer 1 is resident, the rest is fetched by id. Before doing anything a task writes a `[PREFETCH]` line naming the ids it expects to need, and the runtime expands an L2/L3 id into its children. A task that reaches for a tool without having loaded any knowledge is bounced back once, with copyable candidate ids. The per-task quota follows the hit rate (lower under 50 %, higher over 75 %). What the model feels is plain: it does not walk into the same wall twice, and it does not re-invent a workaround that was already paid for.
+
+The library is not hand-curated. A pitfall or finding written at the source is pulled into layer 4 automatically by the closeout pipeline — verbatim, with a `src=` anchor back to the file — then attached to the layer-3 unit that covers it; the version, the counts and the derived tree are rebuilt mechanically. Nobody tidies it by hand, so it does not rot.
+
+**3) Stable prefix + append-only history — savings that are measured, not hoped for.**
+
+- The prompt is a stack of named zones. The stable prefix (protocol, rules, layer-1 laws, layer-1 stances, memory index) never contains a timestamp, a counter or an environment value; everything that grows is appended at the very end. So the bytes the provider cached last turn are still byte-identical this turn: on a real long session the prefix cache hit was **99.1 %** (296,225 prompt tokens / 293,632 cached, 2026-10-30 run).
+- History is append-only: never rewritten, never summarized in place, never folded. When the window fills (80 % of 1,000,000 tokens) the session closes and the next one opens from the end state — not by squeezing the old one. Across 423 turns, the cross-session handover段 went from **45,888 to 16,599 characters (−64 %)** and every task still kept its one-line summary.
+- The cost stays visible: per-module byte contribution is shown on the console for exactly the request being sent — `(Cached)` / `(Active)` / `(Runtime)` — read from the same assembly trace that produced it, never from a second estimate.
 
 ---
 
