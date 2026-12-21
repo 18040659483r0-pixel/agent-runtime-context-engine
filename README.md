@@ -8,6 +8,18 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
+## Two things that change how a large project feels
+
+**1) Skills — repeatable procedures are written down once.**
+
+Every job that recurs (deploy a tree, cut a release, connect a machine) becomes a skill card: when to use it, the exact commands, the traps already hit. At session start the runtime injects the skill registry one entry at a time (`[skill] id · name — when to read · address`), and one skill's description enters the context only once per session — the card itself is read from disk by its address when the job actually comes up, not pasted in permanently. Next time the same work is done the same way: no re-derivation, no drift, no "it worked last time" folklore. A card is read-write: whoever uses it and finds it wrong fixes it on the spot and appends a revision line.
+
+**2) Knowledge prefetch — known mistakes are avoided before they are repeated.**
+
+Pitfalls, findings and decisions live in a four-layer library (law → question shape → handling unit → verbatim evidence); only layer 1 is resident, the rest is fetched by id. Before a task does anything it writes a `[PREFETCH]` line naming the ids it expects to need, and the runtime expands an L2/L3 id into its children. A task that reaches for a tool without having loaded any knowledge is bounced back once, with copyable candidate ids. The per-task prefetch quota follows the hit rate (lower under 50 %, higher over 75 %). On a large project this is what the model actually feels: it does not walk into the same wall twice, and it does not re-invent a workaround that was already paid for.
+
+---
+
 ## Deployment (current: 1.3.8)
 
 Download **deploy-manager-1.3.8-<platform>.tar.gz** from the release, then:
@@ -127,22 +139,20 @@ it is authoritative. Consequences:
 - Cross-session handover is positional: `S<k>/E###` anchors, not copied prose.
 - Any reading can be recomputed from the file, by anyone, later.
 
-### 3.3 Two isomorphic trees
+### 3.3 Two books you can keep paging down
 
-Knowledge ("what we know") and decisions ("why we chose this") are the same shape:
+The knowledge library records **what we know**; the decision library records **why we chose it**. Both books are organised the same way — a tree of four layers:
 
-```
-L1 law  →  L2 question shape  →  L3 handling unit  →  L4 verbatim evidence
-```
+- **Layer 1 (always in context)** — the one-line law / stance. You can always see it.
+- **Layer 2** — which kind of question it answers.
+- **Layer 3** — one small way of handling that kind of question.
+- **Layer 4** — verbatim evidence: the original sentence, that incident, that pitfall — with a `src=` anchor pointing back to the file it came from.
 
-- Exactly one parent per node; depth exactly four; each upper layer must *group* (one L1 covering one L2 is a
-  failed abstraction and fails the chain gate).
-- L1 is resident; L2–L4 are fetched by id. A node body enters the context once per session.
-- L4 is the evidence layer: verbatim, append-only, each with a `src=` anchor back to the original file.
-- Node ids are canonical (`L<layer>-<short[a-z0-9]{2,16}>-<seq 3 digits>`); a non-canonical marker is a hard
-  parse error, not a skipped line.
+The usage is plain: only layer 1 rides in the prefix; when a real question of that kind comes up, follow the ids listed by layer 1 downward and fetch the evidence at layer 4. Once fetched, a node body is not fetched again in the same session.
 
-Current reference corpus: knowledge **19 / 40 / 65 / 1,422** nodes (1,570 edges); decisions **18 / 23 / 35 / 57** (56 entries).
+Two hard rules: a node has exactly one parent (no straddling), and every layer must really be *grouping* — one L1 covering a single L2 means the abstraction failed and the chain gate turns red.
+
+Reference corpus: knowledge **19 / 40 / 65 / 1,422** nodes (1,570 edges); decisions **18 / 23 / 35 / 57** (56 entries).
 
 ### 3.4 Twelve modules, one assembly
 
