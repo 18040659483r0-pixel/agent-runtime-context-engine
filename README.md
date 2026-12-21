@@ -8,7 +8,7 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
-## Three things that change how a large project feels
+## Four things that change how a large project feels
 
 **1) Skills — repeatable procedures written once, picked up again in the next session.**
 
@@ -28,7 +28,14 @@ The library is not hand-curated. A pitfall or finding written at the source is p
 - History is append-only: never rewritten, never summarized in place, never folded. When the window fills (80 % of 1,000,000 tokens) the session closes and the next one opens from the end state — not by squeezing the old one. Across 423 turns, the cross-session handover段 went from **45,888 to 16,599 characters (−64 %)** and every task still kept its one-line summary.
 - The cost stays visible: per-module byte contribution is shown on the console for exactly the request being sent — `(Cached)` / `(Active)` / `(Runtime)` — read from the same assembly trace that produced it, never from a second estimate.
 
+**4) One agent, several real machines — one context drives many remote WB instances.**
+
+A WB instance can drive other WB instances on other machines through an encrypted remote tool face (RemoteToolFace + SecureLink): send a command, read a file, push a file, `svn update`, build, run the tests — all from inside the same conversation. The remote side enters **controlled mode** (its own model stops and its input is locked), so it is literally a pair of hands on a real OS, not a second agent re-reading the same problem.
+
+What this does for cross-platform work is hard to overstate: one source change is built and verified on **macOS arm64 and Windows x64 in the same turn**, against real hardware and a real filesystem, and the result lands straight back in the model's context. The tax every other multi-machine workflow pays is gone — no "please run this and paste me the output", no hand-off message, no second context re-explaining the task, no waiting for another agent to wake up. **One context pays the tokens; several machines do the work.** That is where the token efficiency comes from: the reading, the reasoning and the fix happen once, and every platform gets it.
+
 ---
+
 
 ## Deployment (current: 1.3.8)
 
