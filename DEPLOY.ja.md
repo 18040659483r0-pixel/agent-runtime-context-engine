@@ -1,4 +1,4 @@
-# DEPLOY — WhiteBox 1.3.5（日本語）
+# DEPLOY — WhiteBox 1.3.6（日本語）
 
 > 🌐 [English](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · **日本語**
 
@@ -43,8 +43,8 @@
 ## 1. 展開
 
 ```bash
-tar -xzf deploy-manager-1.3.5-<platform>.tar.gz   # macos-arm64 / winx64
-cd deploy-manager-1.3.5-<your-platform>   # 解凍後のディレクトリ
+tar -xzf deploy-manager-1.3.6-<platform>.tar.gz   # macos-arm64 / winx64
+cd deploy-manager-1.3.6-<your-platform>   # 解凍後のディレクトリ
 ```
 
 Windows は任意の解凍ツールで展開し、`cmd` / PowerShell で以下を実行（`/` は `\` に）。
@@ -160,6 +160,6 @@ dotnet app/tui/AgentRuntime.Tui2.dll --selftest   # TUI ロジック自己テス
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.3.5-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.3.5-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.3.6-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.3.6-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-winx64.tar.gz.sha256)
