@@ -297,9 +297,7 @@ byte-for-byte check of the derived layer. Same input, same reading.
 
 ## 8. Roadmap
 
-1. **Restore semantic coverage** after retiring the old console: decision-report binding, self-report display
-   and continuation caps need equivalents on the new surface.
-2. **Long-horizon studies** — many sessions of the same task, with the ledger as the auditable record.
+- **Parallel multi-task architecture study (v2.X.X)** — the next major version will explore running several tasks in parallel: it will clearly burn tokens faster, but wall-clock efficiency could rise a lot. This is not a v1.X.X matter.
 
 ## Boundary and licence
 
