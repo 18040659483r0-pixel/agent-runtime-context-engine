@@ -1,23 +1,23 @@
-# Agent Runtime / WhiteBox · 1.3.6
+# Agent Runtime / WhiteBox · 1.3.7
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.6.ja.md](beta/RELEASE-1.3.6.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.7.ja.md](beta/RELEASE-1.3.7.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
 本書は現行実装の**包括的な設計・納品レポート**です。前版との差分ではありません。
 システムが**今日なにであるか**、なにを保証するか、そして各保証が**どう測られるか**を記述します。
 
-## デプロイ（現行 1.3.6）
+## デプロイ（現行 1.3.7）
 
-Release から **deploy-manager-1.3.6-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.3.7-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.3.6-<platform>.tar.gz
-cd deploy-manager-1.3.6-<platform>
+tar -xzf deploy-manager-1.3.7-<platform>.tar.gz
+cd deploy-manager-1.3.7-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -27,7 +27,7 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.3.6 の新機能（beta）
+## 1.3.7 の新機能（beta）
 
 - **スキル登録簿を 1 件ずつインクリメンタル注入（プロトコル v133）** —— セッション開始時に `runtime-skill-knowledge.md` の各項目を 1 行のヒント（`[技能] id · 名前 — 何时读 · 地址`）として注入。**同一セッション内で 1 スキルの説明は一度だけ**（注入済み id を覚え、以降は新しい項目だけ補う）。
 - **SHIFT+TAB コンテキストビュー：スキル登録簿リストと配色** —— スキルごとに 1 行（番号・id・名前・何时用・地址・状態：名录已装载 / 已全量装载 / 尚未装载）。状態は灰色の括弧、知識 id は意図色、末尾のタイムスタンプ括弧は灰。
@@ -285,6 +285,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.3.6-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.3.6-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.3.7-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.7/deploy-manager-1.3.7-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.3.7-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.7/deploy-manager-1.3.7-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.7/deploy-manager-1.3.7-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.7/deploy-manager-1.3.7-winx64.tar.gz.sha256)
