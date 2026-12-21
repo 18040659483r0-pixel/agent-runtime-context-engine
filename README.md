@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.3.5
+# Agent Runtime / WhiteBox · 1.3.6
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.3.5.md](beta/RELEASE-1.3.5.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.3.6.md](beta/RELEASE-1.3.6.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -8,17 +8,17 @@ This is the comprehensive design and delivery report for the current implementat
 an earlier version: it describes what the system *is* today, what it guarantees, and how every guarantee is
 measured.
 
-## Deployment (current: 1.3.5)
+## Deployment (current: 1.3.6)
 
-Download **deploy-manager-1.3.5-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.3.6-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.3.5-<platform>.tar.gz
-cd deploy-manager-1.3.5-<platform>
+tar -xzf deploy-manager-1.3.6-<platform>.tar.gz
+cd deploy-manager-1.3.6-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -28,16 +28,15 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
-## New in 1.3.5 (beta)
+## New in 1.3.6 (beta)
 
-- **Intent / result split into original + custom layers (protocol v132)** — every turn carries `[PLAN-RAW]` (the model's own words, never re-styled by SOUL or other head files) and `[PLAN-CUSTOM]` (customizable wording, plain language by default); results follow the same pattern with `[RESULT-RAW]` / `[RESULT-CUSTOM]`. Old `[PLAN]` / `[RESULT]` remain as compatibility aliases.
-- **`/original` toggle** — the original lines are hidden by default on the TUI2 card; `/original on|off` (bare `/original` toggles) shows them and redraws the card immediately.
-- **think always on, one block per turn** — continuation and runtime-notice turns carry `reasoning_effort` too; each turn's think summary sits in its own section (no longer concatenated at the top of the card); every think block ends with a grey `think N tok` bracket (upstream `reasoning_tokens`, else estimated).
-- **Decision-report footer: new tokens split** — `+N new tokens（uncached input X + output Y）`, so it lines up with the context total in the Tab band.
-- **Knowledge drill-down pointers restored** — resident L1 lines carry `下钻：L2-…`; loading a non-L4 node appends `next: L3-…` / `next: L4-…`, which lets the model name exact L4 ids for `[PREFETCH]`.
-- **Four-layer knowledge weights, scaled per layer, synced along the ancestor chain** — one `knowledge/weights.xml` for L1~L4, each layer 10× the one below (L4 1–5 / L3 10–50 / L2 100–500 / L1 1000–5000; defaults 3/30/300/3000; step 1). A hit / miss / remedy on an L4 node propagates ±1 to all its ancestors; same append-only `weights-history.xml`. Prefetch cap raised 8 → 100.
-- Full suite: macOS **1,588 passed**; deploy suite D1–D8 PASS; `release-check` PASS on both packages.
-## Abstract
+- **Skill registry injected one entry at a time (protocol v133)** — at session start every entry of `runtime-skill-knowledge.md` is injected as one hint line (`[技能] id · name — when to read · address`); a skill's description enters the context **once per session** (the runtime remembers the injected ids and only adds new ones at the end of later turns).
+- **SHIFT+TAB context view: skill registry list + colors** — one row per skill (index, id, name, when-to-use, address, state: registry loaded / fully loaded / not loaded yet); the state is a grey bracket, knowledge ids use the intent color, trailing timestamp brackets are grey.
+- **Protocol v134: the prefetch mechanism actually starts** — clause 5 now explains `[PREFETCH]` (L4 ids are the most precise; an L2/L3 id works too and the runtime expands it to its L4 children); a task that has not prefetched yet gets one reminder hint per task.
+- **Prefetch hit rule relaxed** — a reply naming the id **or mentioning the entry's title** (e.g. "坑 455") counts as a hit; neither is still a miss.
+- **Top band no longer shows the previous session's numbers after reset** — `/reset` / `/start` clear the last-sent cache; before this process sends its first turn, stack regions, context total and cache hit show `-`.
+- **Focus reset fix** — `/reset` no longer sets `Focus.Cleared` permanently; continuing without `/start` keeps the focus working.
+- Full suite: macOS **1,591 tests** (1,589 passed; 2 parallel-flaky, both green when run alone); win-x64 **1,577 passed / 14 skipped**; `release-check` PASS on both packages.## Abstract
 
 Most agent runtimes optimise for capability and leave three things unmeasured: what the model was actually
 shown, what it cost, and why the runtime did what it did. WhiteBox treats those three as first-class
@@ -312,6 +311,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.3.5-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.3.5-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.5/deploy-manager-1.3.5-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.3.6-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.3.6-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.6/deploy-manager-1.3.6-winx64.tar.gz.sha256)
