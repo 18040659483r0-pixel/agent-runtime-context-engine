@@ -4,7 +4,7 @@
 
 > Downloads: release page → Assets.
 
-**TUI2 input hardening: half control sequences dropped, DCS/PM/APC/SOS skipped, ECHO bit self-heal · summary line counts skills read via shell · atomic swap on launch (no more Bad IL range) · 001 startup auto-sync.**
+**TUI2 input hardening: half control sequences dropped, DCS/PM/APC/SOS skipped, ECHO bit self-heal · summary line counts skills read via shell · atomic swap on launch (no more Bad IL range) · startup auto-sync from the delivery tree on Windows.**
 
 | Asset | Platform | SHA-256 |
 |---|---|---|
@@ -31,9 +31,9 @@
 
 - Running binaries are never overwritten in place: new files are written to a temp dir and renamed in (rename is atomic; the old inode stays for the running process).
 - `whitebox-s` syncs from the dev tree before launch when no instance uses that config; the dev-tree `whitebox` launcher copies the build output into an isolated run dir `bin/run/net10.0` and launches from there.
-- On Windows (001) both instances (`wb-001` on `whitebox\app`, `wbs-001` on `whitebox-s\app`) get a `sync-from-tree.cmd` hook: refresh from the delivery tree at launch, skip when an instance is using the config, never block startup.
+- On Windows both instances (`whitebox\app` and `whitebox-s\app`) get a `sync-from-tree.cmd` hook: refresh from the delivery tree at launch, skip when an instance is using the config, never block startup.
 
 ## Verification
 
 - macOS arm64: 1615 tests, 0 failed; TUI2 `--selftest` PASS; `wcm selftest` 17/17 PASS; `release-check` PASS (package byte-identical to a fresh build).
-- Windows x64 (001): rebuilt and ran 1601 passed / 14 platform-skipped / 0 failed; TUI2 `--selftest` PASS.
+- Windows x64: rebuilt and ran 1601 passed / 14 platform-skipped / 0 failed; TUI2 `--selftest` PASS.
