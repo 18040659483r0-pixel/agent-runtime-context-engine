@@ -4,7 +4,7 @@
 
 > 下载：发布页 → Assets。
 
-**TUI2 输入加固：半截控制序列整段丢弃 · DCS/PM/APC/SOS 整段跳过 · 终端 ECHO 位自愈 · 摘要行认命令行读的技能手册 · 启动时才换程序（不再 Bad IL range）· 001 启动前自动同步。**
+**TUI2 输入加固：半截控制序列整段丢弃 · DCS/PM/APC/SOS 整段跳过 · 终端 ECHO 位自愈 · 摘要行认命令行读的技能手册 · 启动时才换程序（不再 Bad IL range）· Windows 上启动前从交付树自动同步。**
 
 | 资产 | 平台 | SHA-256 |
 |---|---|---|
@@ -31,9 +31,9 @@
 
 - 运行中的二进制一律不原地覆盖：新文件先写临时目录、再一步原子改名（rename 是原子的；旧 inode 留给正在跑的进程）。
 - `whitebox-s` 在没有实例正用这份配置时，启动前从开发树自动同步；开发树 `whitebox` 启动器把编译产物原子复制到独立运行目录 `bin/run/net10.0` 再启动。
-- Windows（001）两个实例（`wb-001` 跑 `whitebox\app`、`wbs-001` 跑 `whitebox-s\app`）都挂上 `sync-from-tree.cmd`：启动前从交付树刷新，有实例正用这份配置时跳过，失败不挡启动。
+- Windows 上两个实例（`whitebox\app` 与 `whitebox-s\app`）都挂上 `sync-from-tree.cmd`：启动前从交付树刷新，有实例正用这份配置时跳过，失败不挡启动。
 
 ## 验证
 
 - macOS arm64：1615 条单测 0 失败；TUI2 `--selftest` PASS；`wcm selftest` 17/17 PASS；`release-check` PASS（包内与当前源码构建逐字节一致）。
-- Windows x64（001）：重新编译后跑出 1601 通过 / 14 按平台跳过 / 0 失败；TUI2 `--selftest` PASS。
+- Windows x64：重新编译后跑出 1601 通过 / 14 按平台跳过 / 0 失败；TUI2 `--selftest` PASS。
