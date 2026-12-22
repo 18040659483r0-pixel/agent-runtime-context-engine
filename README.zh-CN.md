@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.3.8
+# Agent Runtime / WhiteBox · 1.3.9
 
-> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.3.8.zh-CN.md](beta/RELEASE-1.3.8.zh-CN.md)
+> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.3.9.zh-CN.md](beta/RELEASE-1.3.9.zh-CN.md)
 
 **一个把「透明、节省、可审计」做成可比对读数、并且是单会话的 Agent 运行时。**
 
@@ -36,17 +36,17 @@
 ---
 
 
-## 部署（当前 1.3.8）
+## 部署（当前 1.3.9）
 
-从 Release 下载 **deploy-manager-1.3.8-<platform>.tar.gz**，然后：
+从 Release 下载 **deploy-manager-1.3.9-<platform>.tar.gz**，然后：
 
 两个包：**macos-arm64** 与 **winx64** —— 按系统选用。
 
 > **从旧 beta 升级？** 用 `dotnet wcm.dll setup --target <目录> --update --yes` 才能保留 `whitebox/workspace`；不要覆盖安装。
 
 ```bash
-tar -xzf deploy-manager-1.3.8-<platform>.tar.gz
-cd deploy-manager-1.3.8-<platform>
+tar -xzf deploy-manager-1.3.9-<platform>.tar.gz
+cd deploy-manager-1.3.9-<platform>
 dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 ./run.sh                  # Windows 用 run.cmd
 ```
@@ -56,15 +56,17 @@ dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 
 ---
 
-## 1.3.8 新增（beta）
+## 1.3.9 新增（beta）
 
-- **技能册按条增量注入（协议 v133）** —— 会话开场把 `runtime-skill-knowledge.md` 的条目逐条写成 Hint（`[技能] id · 名字 — 何时读 · 地址`）；**同一会话里一个技能的描述只进上下文一次**（记住已注入 id，之后只补新出现的）。
-- **SHIFT+TAB 上下文视图：技能册清单与配色** —— 每个技能一行（序号、id、名称、何时用、地址、状态：名录已装载 / 已全量装载 / 尚未装载）；状态用灰色括号，知识编号用意图色，末尾时间戳括号用灰色。
-- **协议 v134：预取机制真正启动** —— 第 5 条讲清 `[PREFETCH]`（L4 编号最准；写 L2/L3 编号也行，运行时会展开到其下 L4）；任务还没预取过时，每任务提醒一次。
-- **预取命中判定放宽** —— 回复点名该 id **或提到那条知识的标题**（如「坑 455」）都算命中；两样都没有仍算没用。
-- **reset 后顶栏不再显示旧会话数字** —— `/reset`、`/start` 会清掉「最后送出」缓存；本进程还没发出过一轮时，区栈各段、上下文合计与缓存命中显示 `-`。
-- **焦点复位修复** —— `/reset` 不再把 `Focus.Cleared` 永久置 true；不 `/start` 直接继续，焦点照常生效。
-- 全套测试：Mac **1,591 项**（1,589 过；2 条并行偶发，单跑全绿）；win-x64 **1,577 过 / 14 跳过**；两包 `release-check` 通过。## 摘要
+- **决策库正式进入运行时（协议 v137 第 32 条）** —— 与知识库同形的四层树（L1 → L2 → L3 → L4，按 id 读）；选分支前先查它，有能定的条目就在 `[DECISION]` 行写 `src=L3-xxxx`；库里定不了就登记 `[UNCOVERED] D-PENDING | 场景: … | 备选: A=… / B=… | 缺失: <哪层>` 并问人。
+- **两库标准定义随安装包下发** —— `tools/closeout/library-specs.xml`（版本化清单，两库各一条，带 WB 版本区间）。v1 只覆盖 WB 1.3.9；更早版本显示「未知」。收尾检查「两库标准定义」是 **block 级**（缺了或对不上就报红，提示不处理将无法使用完整功能）。
+- **SHIFT+TAB：两座库都显示成树** —— 知识清单按 L1 → L2 → L3 → L4 缩进展开（被预取的 L4 带出祖先）；决策库同样展开，被引用的条目连同祖先链与其后代一路到 L4 一起显示。知识权重改回灰色；决策库整块高亮改用新的水蓝色。
+- **未覆盖面记录库** —— `uncovered-records.xml` 按编号（U-0001 …）存 `[UNCOVERED]` 行，紧挨着决策库下面显示；新决策提到 `U-xxxx` 就消掉那一条（不再反复问）。
+- **计数与 `/think`** —— 「已采用决策条目」改为 L1/L2/L3/L4 各算各的（不折叠）；`/think` 把 `<ReasoningEffort>` 写进 config.xml（顶层 + 活动 provider），下次启动保持所选档位。
+- **修：模型正文里的 `[[`** —— 思考里随手写一个 `[[dim]]` 曾会把后面整段染灰；现在模型正文进卡片前先转义。
+- 全套测试：Mac **1,630 项**（关并发 0 失败）；win-x64 **1,615 过 / 14 跳过 / 1 条既有无关失败（单跑通过）**；两包 `release-check` 通过；部署套件 22/22 通过。
+
+## 摘要
 
 多数 Agent 运行时只优化能力，三件事不被计量：模型到底看到了什么、花了多少、运行时为什么这样做。
 WhiteBox 把这三件当作一等工程对象。
@@ -306,6 +308,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.3.8-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.3.8-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.3.9-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.3.9-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz.sha256)

@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.3.8
+# Agent Runtime / WhiteBox · 1.3.9
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.3.8.md](beta/RELEASE-1.3.8.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.3.9.md](beta/RELEASE-1.3.9.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -37,17 +37,17 @@ What this does for cross-platform work is hard to overstate: one source change i
 ---
 
 
-## Deployment (current: 1.3.8)
+## Deployment (current: 1.3.9)
 
-Download **deploy-manager-1.3.8-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.3.9-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.3.8-<platform>.tar.gz
-cd deploy-manager-1.3.8-<platform>
+tar -xzf deploy-manager-1.3.9-<platform>.tar.gz
+cd deploy-manager-1.3.9-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -57,15 +57,17 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
-## New in 1.3.8 (beta)
+## New in 1.3.9 (beta)
 
-- **Skill registry injected one entry at a time (protocol v133)** — at session start every entry of `runtime-skill-knowledge.md` is injected as one hint line (`[技能] id · name — when to read · address`); a skill's description enters the context **once per session** (the runtime remembers the injected ids and only adds new ones at the end of later turns).
-- **SHIFT+TAB context view: skill registry list + colors** — one row per skill (index, id, name, when-to-use, address, state: registry loaded / fully loaded / not loaded yet); the state is a grey bracket, knowledge ids use the intent color, trailing timestamp brackets are grey.
-- **Protocol v134: the prefetch mechanism actually starts** — clause 5 now explains `[PREFETCH]` (L4 ids are the most precise; an L2/L3 id works too and the runtime expands it to its L4 children); a task that has not prefetched yet gets one reminder hint per task.
-- **Prefetch hit rule relaxed** — a reply naming the id **or mentioning the entry's title** (e.g. "坑 455") counts as a hit; neither is still a miss.
-- **Top band no longer shows the previous session's numbers after reset** — `/reset` / `/start` clear the last-sent cache; before this process sends its first turn, stack regions, context total and cache hit show `-`.
-- **Focus reset fix** — `/reset` no longer sets `Focus.Cleared` permanently; continuing without `/start` keeps the focus working.
-- Full suite: macOS **1,591 tests** (1,589 passed; 2 parallel-flaky, both green when run alone); win-x64 **1,577 passed / 14 skipped**; `release-check` PASS on both packages.## Abstract
+- **Decision library becomes a runtime citizen (protocol v137, clause 32)** — same four-layer shape as the knowledge library (L1 → L2 → L3 → L4, read by id); consult it before choosing a branch, and name the entry on `[DECISION]` (`src=L3-xxxx`); when nothing settles it, register the gap with `[UNCOVERED] D-PENDING | scene: … | options: A=… / B=… | missing: <layer>` and ask.
+- **Two-library standard spec ships in the package** — `tools/closeout/library-specs.xml` (a versioned list, one entry per library, with the WB version range). Spec v1 covers WB 1.3.9 only; earlier WB shows "unknown". The closeout check "two-library standard spec" is **block-level** (missing or mismatched ⇒ red, warning that the engine cannot use full functionality).
+- **SHIFT+TAB: both libraries as trees** — the knowledge list expands L1 → L2 → L3 → L4 (a prefetched L4 brings its ancestors); the decision library expands likewise, and a referenced entry also brings its descendants down to L4. Knowledge weights are grey again; the whole decision block uses a new water-blue highlight.
+- **Uncovered-gap records** — `uncovered-records.xml` stores `[UNCOVERED]` lines with ids (U-0001 …), shown right below the decision library; a new decision mentioning `U-xxxx` removes that record (no repeated asking).
+- **Counting and `/think`** — "decision entries used" counts L1/L2/L3/L4 as-is (no folding); `/think` persists `<ReasoningEffort>` to config.xml (top level + active provider), so the next start keeps the level.
+- **Fix: `[[` inside model-authored text** — a stray `[[dim]]` in thinking used to grey out everything after it; model text is now escaped before markup.
+- Full suite: macOS **1,630 tests** (0 failed with `xUnit.ParallelizeTestCollections=false`); win-x64 **1,615 passed / 14 skipped / 1 known unrelated failure (green when run alone)**; `release-check` PASS on both packages; deploy-manager suite 22/22 PASS.
+
+## Abstract
 
 Most agent runtimes optimise for capability and leave three things unmeasured: what the model was actually
 shown, what it cost, and why the runtime did what it did. WhiteBox treats those three as first-class
@@ -336,6 +338,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.3.8-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.3.8-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.3.9-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.3.9-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz.sha256)

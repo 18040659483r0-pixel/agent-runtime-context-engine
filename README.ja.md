@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.3.8
+# Agent Runtime / WhiteBox · 1.3.9
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.8.ja.md](beta/RELEASE-1.3.8.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.9.ja.md](beta/RELEASE-1.3.9.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
@@ -36,17 +36,17 @@ WB インスタンスは、暗号化されたリモートツールフェイス�
 ---
 
 
-## デプロイ（現行 1.3.8）
+## デプロイ（現行 1.3.9）
 
-Release から **deploy-manager-1.3.8-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.3.9-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.3.8-<platform>.tar.gz
-cd deploy-manager-1.3.8-<platform>
+tar -xzf deploy-manager-1.3.9-<platform>.tar.gz
+cd deploy-manager-1.3.9-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -56,15 +56,17 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.3.8 の新機能（beta）
+## 1.3.9 の新機能（beta）
 
-- **スキル登録簿を 1 件ずつインクリメンタル注入（プロトコル v133）** —— セッション開始時に `runtime-skill-knowledge.md` の各項目を 1 行のヒント（`[技能] id · 名前 — 何时读 · 地址`）として注入。**同一セッション内で 1 スキルの説明は一度だけ**（注入済み id を覚え、以降は新しい項目だけ補う）。
-- **SHIFT+TAB コンテキストビュー：スキル登録簿リストと配色** —— スキルごとに 1 行（番号・id・名前・何时用・地址・状態：名录已装载 / 已全量装载 / 尚未装载）。状態は灰色の括弧、知識 id は意図色、末尾のタイムスタンプ括弧は灰。
-- **プロトコル v134：プリフェッチ機構が本当に動き出す** —— 第 5 条で `[PREFETCH]` を明記（L4 の id が最も正確、L2/L3 の id も可でランタイムが L4 に展開）。未プリフェッチのタスクには 1 タスク 1 回ヒント。
-- **プリフェッチのヒット判定を緩和** —— 返答が id を名指し**するか、その知識のタイトルに言及**すればヒット。どちらも無ければミス。
-- **reset 後、トップバーは前セッションの数値を出さない** —— `/reset`・`/start` で「最後に送った」キャッシュを消す。まだ一輪も送っていない間は区・合計・キャッシュヒットを `-` と表示。
-- **フォーカスリセット修正** —— `/reset` は `Focus.Cleared` を恒久的に true にしない。`/start` 無しで続けてもフォーカスは動く。
-- フルテスト：macOS **1,591 件**（1,589 通過；並列時の偶発 2 件は単独実行で全緑）、win-x64 **1,577 通過 / 14 スキップ**、両パッケージ `release-check` PASS。## 要旨
+- **意思決定ライブラリがランタイムの一員に（プロトコル v137 第 32 条）** —— 知識ライブラリと同形の四層木（L1 → L2 → L3 → L4、id で読む）；分岐を選ぶ前に確認し、決まるエントリがあれば `[DECISION]` 行に `src=L3-xxxx` を書く。決まらないときは `[UNCOVERED] D-PENDING | 场景: … | 备选: A=… / B=… | 缺失: <層>` を登録して人に尋ねる。
+- **二ライブラリ標準定義をパッケージに同梱** —— `tools/closeout/library-specs.xml`（版管理された一覧、各ライブラリ 1 件、WB バージョン範囲付き）。v1 は WB 1.3.9 のみを覆い、それ以前は「不明」。クローズアウト検査「二ライブラリ標準定義」は **block 級**（欠落／不一致で赤、全機能が使えない旨の警告付き）。
+- **SHIFT+TAB：二つのライブラリを木で表示** —— 知識リストは L1 → L2 → L3 → L4 のインデント展開（先読みされた L4 は祖先も出す）；意思決定ライブラリも同様に展開し、参照されたエントリは祖先と、その子孫を L4 まで含めて表示。知識の重み数値は灰色に戻し、意思決定ブロック全体は新しい水色のハイライトに。
+- **未カバー面の記録** —— `uncovered-records.xml` に `[UNCOVERED]` 行を番号（U-0001 …）付きで保存し、意思決定ライブラリのすぐ下に表示。新しい意思決定が `U-xxxx` に触れるとその記録は消える（何度も尋ねない）。
+- **件数と `/think`** —— 「採用済み意思決定」は L1/L2/L3/L4 をそのまま数える（畳まない）；`/think` は `<ReasoningEffort>` を config.xml（トップレベル＋アクティブな provider）に書き込み、次回起動もそのレベルを保つ。
+- **修正：モデル本文の `[[`** —— 思考中の `[[dim]]` がその後ろを灰色に染めていた問題を修正（マークアップ前にエスケープ）。
+- 全テスト：macOS **1,630 件**（並列を無効にして失敗 0）；win-x64 **1,615 成功 / 14 スキップ / 既存の無関係な失敗 1 件（単独実行では成功）**；両パッケージ `release-check` PASS；デプロイスイート 22/22 PASS。
+
+## 要旨
 
 多くのエージェントランタイムは能力だけを最適化し、三つのことを測りません。モデルが実際に何を見たか、
 いくらかかったか、なぜその動作をしたか。WhiteBox はこの三つを一級の工学的対象として扱います。
@@ -312,6 +314,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.3.8-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.3.8-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.8/deploy-manager-1.3.8-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.3.9-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.3.9-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz.sha256)
