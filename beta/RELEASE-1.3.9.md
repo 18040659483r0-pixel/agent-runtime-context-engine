@@ -13,7 +13,7 @@
 
 **Upgrading?** `dotnet wcm.dll update --target <dir> --yes` keeps workspace / config / key / user extensions.
 
-## Changes since 1.3.8 (1.3.8.05 ~ 1.3.8.14 merged)
+## Changes since 1.3.8 (1.3.8.01 ~ 1.3.8.14 merged)
 
 ### 1) Protocol v137 — clause 32: the decision library at the decision point
 
@@ -43,6 +43,17 @@
 ### 5) Fix: `[[` inside model-authored text
 
 - A stray `[[dim]]` in a thinking block used to pair with the runtime's own closing marker and grey out everything after it. Model text (thinking / intent / result) is now escaped before it enters the markup (`Markup.EscapeRoleMarkers`, a zero-width split of `[[`) — display unchanged, no more leaking styles.
+
+### 6) Decision tree chain check — reachability by arrows only (1.3.8.01)
+
+- The closeout check on the decision-tree chain had two defects: reachability was computed from "arrows ∪ the reverse `源` field", so an L3 line missing its `→ L4` still passed; and the arrow regex matched only the first id on a line (a line listing 4 ids counted as 1).
+- Now reachability follows **arrows only** (the `源` field still takes part in the single-parent / layer-order checks but no longer contributes reachability), and **every** id after an arrow is read.
+- Nine missing arrows in the shipped decision library were added; a negative case (deleting the two targets of L2-0002) turns red immediately ("unreachable from L1: 4") and recovers when restored.
+
+### 7) Task report: decision trail and uncovered sections (1.3.8.04)
+
+- `TaskLifecycle` gains `UsedDecisions` (entries cited by the bypass decisions) and `Uncovered` (`[UNCOVERED]` registration lines); the lifecycle aggregator collects both from Decision / Uncovered events.
+- The task report now draws two additional sections after "waiting for your decision" — "decision trail (entries used)" and "uncovered gaps (registered)" — only when the data is present; two new tests cover both.
 
 ## Verification
 
