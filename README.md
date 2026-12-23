@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.3.9
+# Agent Runtime / WhiteBox · 1.4.0
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.3.9.md](beta/RELEASE-1.3.9.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.4.0.md](beta/RELEASE-1.4.0.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -37,17 +37,17 @@ What this does for cross-platform work is hard to overstate: one source change i
 ---
 
 
-## Deployment (current: 1.3.9)
+## Deployment (current: 1.4.0)
 
-Download **deploy-manager-1.3.9-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.4.0-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.3.9-<platform>.tar.gz
-cd deploy-manager-1.3.9-<platform>
+tar -xzf deploy-manager-1.4.0-<platform>.tar.gz
+cd deploy-manager-1.4.0-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -56,16 +56,6 @@ Defaults: DeepSeek official `deepseek-v4-flash`, reasoning **low**. No config ed
 Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY.ja.md)
 
 ---
-
-## New in 1.3.9 (beta)
-
-- **Decision library becomes a runtime citizen (protocol v137, clause 32)** — same four-layer shape as the knowledge library (L1 → L2 → L3 → L4, read by id); consult it before choosing a branch, and name the entry on `[DECISION]` (`src=L3-xxxx`); when nothing settles it, register the gap with `[UNCOVERED] D-PENDING | scene: … | options: A=… / B=… | missing: <layer>` and ask.
-- **Two-library standard spec ships in the package** — `tools/closeout/library-specs.xml` (a versioned list, one entry per library, with the WB version range). Spec v1 covers WB 1.3.9 only; earlier WB shows "unknown". The closeout check "two-library standard spec" is **block-level** (missing or mismatched ⇒ red, warning that the engine cannot use full functionality).
-- **SHIFT+TAB: both libraries as trees** — the knowledge list expands L1 → L2 → L3 → L4 (a prefetched L4 brings its ancestors); the decision library expands likewise, and a referenced entry also brings its descendants down to L4. Knowledge weights are grey again; the whole decision block uses a new water-blue highlight.
-- **Uncovered-gap records** — `uncovered-records.xml` stores `[UNCOVERED]` lines with ids (U-0001 …), shown right below the decision library; a new decision mentioning `U-xxxx` removes that record (no repeated asking).
-- **Counting and `/think`** — "decision entries used" counts L1/L2/L3/L4 as-is (no folding); `/think` persists `<ReasoningEffort>` to config.xml (top level + active provider), so the next start keeps the level.
-- **Fix: `[[` inside model-authored text** — a stray `[[dim]]` in thinking used to grey out everything after it; model text is now escaped before markup.
-- Full suite: macOS **1,630 tests** (0 failed with `xUnit.ParallelizeTestCollections=false`); win-x64 **1,615 passed / 14 skipped / 1 known unrelated failure (green when run alone)**; `release-check` PASS on both packages; deploy-manager suite 22/22 PASS.
 
 ## Abstract
 
@@ -338,6 +328,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.3.9-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.3.9-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.4.0-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.0/deploy-manager-1.4.0-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.4.0-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.0/deploy-manager-1.4.0-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.0/deploy-manager-1.4.0-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.0/deploy-manager-1.4.0-winx64.tar.gz.sha256)
