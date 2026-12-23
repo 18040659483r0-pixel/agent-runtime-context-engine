@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.3.9
+# Agent Runtime / WhiteBox · 1.4.0
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.3.9.ja.md](beta/RELEASE-1.3.9.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.4.0.ja.md](beta/RELEASE-1.4.0.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
@@ -36,17 +36,17 @@ WB インスタンスは、暗号化されたリモートツールフェイス�
 ---
 
 
-## デプロイ（現行 1.3.9）
+## デプロイ（現行 1.4.0）
 
-Release から **deploy-manager-1.3.9-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.4.0-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.3.9-<platform>.tar.gz
-cd deploy-manager-1.3.9-<platform>
+tar -xzf deploy-manager-1.4.0-<platform>.tar.gz
+cd deploy-manager-1.4.0-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -56,16 +56,14 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.3.9 の新機能（beta）
+## 1.4.0 の新機能
 
-- **意思決定ライブラリがランタイムの一員に（プロトコル v137 第 32 条）** —— 知識ライブラリと同形の四層木（L1 → L2 → L3 → L4、id で読む）；分岐を選ぶ前に確認し、決まるエントリがあれば `[DECISION]` 行に `src=L3-xxxx` を書く。決まらないときは `[UNCOVERED] D-PENDING | 场景: … | 备选: A=… / B=… | 缺失: <層>` を登録して人に尋ねる。
-- **二ライブラリ標準定義をパッケージに同梱** —— `tools/closeout/library-specs.xml`（版管理された一覧、各ライブラリ 1 件、WB バージョン範囲付き）。v1 は WB 1.3.9 のみを覆い、それ以前は「不明」。クローズアウト検査「二ライブラリ標準定義」は **block 級**（欠落／不一致で赤、全機能が使えない旨の警告付き）。
-- **SHIFT+TAB：二つのライブラリを木で表示** —— 知識リストは L1 → L2 → L3 → L4 のインデント展開（先読みされた L4 は祖先も出す）；意思決定ライブラリも同様に展開し、参照されたエントリは祖先と、その子孫を L4 まで含めて表示。知識の重み数値は灰色に戻し、意思決定ブロック全体は新しい水色のハイライトに。
-- **未カバー面の記録** —— `uncovered-records.xml` に `[UNCOVERED]` 行を番号（U-0001 …）付きで保存し、意思決定ライブラリのすぐ下に表示。新しい意思決定が `U-xxxx` に触れるとその記録は消える（何度も尋ねない）。
-- **件数と `/think`** —— 「採用済み意思決定」は L1/L2/L3/L4 をそのまま数える（畳まない）；`/think` は `<ReasoningEffort>` を config.xml（トップレベル＋アクティブな provider）に書き込み、次回起動もそのレベルを保つ。
-- **修正：モデル本文の `[[`** —— 思考中の `[[dim]]` がその後ろを灰色に染めていた問題を修正（マークアップ前にエスケープ）。
-- 全テスト：macOS **1,630 件**（並列を無効にして失敗 0）；win-x64 **1,615 成功 / 14 スキップ / 既存の無関係な失敗 1 件（単独実行では成功）**；両パッケージ `release-check` PASS；デプロイスイート 22/22 PASS。
-
+- **プリフェッチ行にスキル帰属を明記（プロトコル v138）** —— `[PREFETCH]` の末尾は `skill: <id>` か `skill: none`。その答えが無いまま、または知識を読み込まずにツールを呼ぶと差し戻され、候補 id やスキル名簿（各スキルの `when_to_use` 付き）が示されます。
+- **`skill: none` の後はスキル化を推薦（プロトコル v139）** —— 新しい領域を開いた後、レポートの next でスキル化を推薦（理由・自己保守・ルール領域に置くべき旨）。プロトコル予算は再計測（8,767 トークン）、上限は 8,700 → 9,000 に引き上げ。
+- **無視されたら次回も推薦 · スキル推薦ゲート · 「停止」マーカー（プロトコル v140）** —— 無視された推薦は次のタスクのレポートに再登場。next に無い `[DONE]` は一度だけ差し戻し（`SkillSuggestionGate`）。ユーザーが「もう推薦しない」と明言したら `skill-suggestion: off`（このセッション）またはそのマーカー付きの `[open]` 行（長期）を書き、ゲートは差し戻しを止めます。テスト七件。
+- **二ライブラリ標準定義：適用上限を開放** —— `tools/closeout/library-specs.xml` の二つの v1 定義は `WbFrom 1.4.0`、`WbTo` は空。1.4.0 以降も v1 が選ばれ、より古い WB は「未知」と表示。
+- **小さな変更** —— 入力欄上のヒント行がページに合わせて切替；既存ストリーム再開時にトップバー領域スタックへ読み取り専用プレビューを事前入力；新規知識は条数で計量し、条目番号を意思決定カードの意図 / 結果行末へ。
+- 全量検証：macOS **1,645 件 0 失敗**（直列；並列は不安定）；TUI2 `--selftest` PASS；`wcm selftest` 17/17；デプロイスイート 22/22；`release-check` 両パッケージ PASS。
 ## 要旨
 
 多くのエージェントランタイムは能力だけを最適化し、三つのことを測りません。モデルが実際に何を見たか、
@@ -314,6 +312,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.3.9-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.3.9-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.3.9/deploy-manager-1.3.9-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.4.0-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.0/deploy-manager-1.4.0-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.4.0-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.0/deploy-manager-1.4.0-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.0/deploy-manager-1.4.0-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.0/deploy-manager-1.4.0-winx64.tar.gz.sha256)
