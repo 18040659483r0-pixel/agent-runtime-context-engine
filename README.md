@@ -57,6 +57,14 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
+## New in 1.4.0
+
+- **The prefetch line names the skill that owns the job (protocol v138)** — `[PREFETCH]` ends with `skill: <id>` or `skill: none`; a tool call without that answer, or without knowledge loaded, is bounced, and the bounce lists the candidate ids or the skill registry with each skill's `when_to_use`.
+- **After `skill: none`, recommend growing a skill (protocol v139)** — a task that opened new ground recommends turning it into a skill in the report's next section (why, self-maintained unless declined, belongs in the rules zone); the protocol budget was re-measured (8,767 tokens) and its cap raised 8,700 → 9,000.
+- **Repeat until an explicit stance · the skill-suggestion gate · the stop marker (protocol v140)** — an ignored recommendation comes back in the next task's report; a `[DONE]` whose report's next lacks it is bounced once (`SkillSuggestionGate`); a user who says stop writes `skill-suggestion: off` (session) or an `[open]` line carrying that marker (long-term) and the gate stops bouncing. Seven tests.
+- **Two-library standard spec: range opened upward** — both v1 entries in `tools/closeout/library-specs.xml` now read `WbFrom 1.3.9` with `WbTo` empty; 1.4.0 and later pick v1, an older WB still shows "unknown".
+- **Smaller changes** — the hint above the input box follows the page; resuming an existing stream pre-fills the top-bar zone stack from a read-only preview; new knowledge is counted by entries and its entry numbers ride on the decision card's intent / result lines.
+- Full suite: macOS **1,645 tests, 0 failed** (serialized; parallel runs are flaky); TUI2 `--selftest` PASS; `wcm selftest` 17/17; deploy-manager suite 22/22; `release-check` PASS on both packages.
 ## Abstract
 
 Most agent runtimes optimise for capability and leave three things unmeasured: what the model was actually
