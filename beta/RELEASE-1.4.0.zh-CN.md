@@ -8,8 +8,8 @@
 
 | 资产 | 平台 | SHA-256 |
 |---|---|---|
-| deploy-manager-1.4.0-macos-arm64.tar.gz | macOS arm64 | d2392d0633c79b6d14994394391961d21653f0c0b90726d3cc6517a939e65c23 |
-| deploy-manager-1.4.0-winx64.tar.gz | Windows x64 | a743e49b49b6168254f492b44d3040381464637558e0a1e78e7ae0e2133850ab |
+| deploy-manager-1.4.0-macos-arm64.tar.gz | macOS arm64 | 6c447f6ed38d4797f6d7900ef7ff71112dc6e4e9c494fb58885831e2148dd173 |
+| deploy-manager-1.4.0-winx64.tar.gz | Windows x64 | dfbba8c9f0d570166be9841597cc1d131163cc7494e510e0a24e1bf9d936c2bf |
 
 **升级**：`dotnet wcm.dll update --target <dir> --yes` —— 保留 workspace / config / 密钥 / 用户扩展。
 
