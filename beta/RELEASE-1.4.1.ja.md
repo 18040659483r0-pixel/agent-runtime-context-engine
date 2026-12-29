@@ -10,8 +10,8 @@
 
 | アセット | プラットフォーム | SHA-256 |
 |---|---|---|
-| deploy-manager-1.4.1-macos-arm64.tar.gz | macOS arm64 | a15c94066488ee16a5041c345f971f25bb53d9021fa6f6af3369011b56f0e438 |
-| deploy-manager-1.4.1-winx64.tar.gz | Windows x64 | 21ccf85f625741bbe924f1510d1041aaf29c969366b19f869259a8d20b0e86ba |
+| deploy-manager-1.4.1-macos-arm64.tar.gz | macOS arm64 | 0e600a5456a8e7599cb2fcb950c215be8af5f3927403a4ec5a47a22118ff89ea |
+| deploy-manager-1.4.1-winx64.tar.gz | Windows x64 | 7a30b0792ead42a35afa2bd56ddd2b030cd7837ac731323bc34db35485443481 |
 
 **アップグレード**：`dotnet wcm.dll update --target <dir> --yes` —— workspace / config / キー / ユーザー拡張は保持されます。
 
@@ -49,6 +49,7 @@
 ### 5) バージョン繰り上げとテストスイート修正（1.4.1）
 
 - 五箇所を 1.4.0.05 → **1.4.1** に同期（`Directory.Build.props`、`DeployManager.cs`、`suite.xml`、`DEPLOY.md / .zh-CN.md / .ja.md`）。
+- **スキル読取サマリの修正** —— 複数行の `exec` コマンド（パスをシェル変数に持つ）で SKILL.md を読むと認識されず、TUI のサマリ行にスキルが出なかった。スキャナがコマンド全体を読み、単純な `NAME=value` 代入を展開するようになった。
 - **/quota コマンド**を新設：`/quota` で現在のタスク別プリフェッチ配分を表示、`/quota <n>`（10~1000）で即時反映し config.xml の `<Knowledge><PrefetchQuota>` に保存。
 - **wcm の配置テンプレートを補完**：`config.deploy.xml` に `<Knowledge><PrefetchQuota>50</PrefetchQuota>`、`<SchemaVersion>1</SchemaVersion>`、`<Logging><Level>off</Level></Logging>`、`<ToolLimits />` を追加。
 - デプロイマネージャのスイート：モックプロバイダのケースは `wcm config` に `--yes` を渡し、スイートの子プロセス起動も標準入力をリダイレクトするようにしました。失敗の原因：子プロセスが端末の入力を引き継ぎ、`Console.IsInputRedirected` が偽になったため、`wcm config` が対話的な質問を出し、迷子の文字 0x01 を `config.xml` に書き込み、XML 保存が例外を投げて終了コード 2。
