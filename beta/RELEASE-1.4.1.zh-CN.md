@@ -10,8 +10,8 @@
 
 | 资产 | 平台 | SHA-256 |
 |---|---|---|
-| deploy-manager-1.4.1-macos-arm64.tar.gz | macOS arm64 | a15c94066488ee16a5041c345f971f25bb53d9021fa6f6af3369011b56f0e438 |
-| deploy-manager-1.4.1-winx64.tar.gz | Windows x64 | 21ccf85f625741bbe924f1510d1041aaf29c969366b19f869259a8d20b0e86ba |
+| deploy-manager-1.4.1-macos-arm64.tar.gz | macOS arm64 | 0e600a5456a8e7599cb2fcb950c215be8af5f3927403a4ec5a47a22118ff89ea |
+| deploy-manager-1.4.1-winx64.tar.gz | Windows x64 | 7a30b0792ead42a35afa2bd56ddd2b030cd7837ac731323bc34db35485443481 |
 
 **升级**：`dotnet wcm.dll update --target <目录> --yes` —— 保留 workspace / config / 密钥 / 用户扩展。
 
@@ -49,6 +49,7 @@
 ### 5) 版本号抬升与测试套件修复（1.4.1）
 
 - 五处版本号同步 1.4.0.05 → **1.4.1**（`Directory.Build.props`、`DeployManager.cs`、`suite.xml`、`DEPLOY.md / .zh-CN.md / .ja.md`）。
+- **修好技能读取摘要** —— 用多行 `exec` 命令（路径放在 shell 变量里）读 SKILL.md 时曾认不出来，TUI 摘要行因此不显示读过的技能；扫描器现在看整段命令并展开简单的 `NAME=value` 赋值。
 - 新增 **/quota 指令**：`/quota` 看当前每任务预取配额；`/quota <n>`（10~1000）当场生效并写回 config.xml 的 `<Knowledge><PrefetchQuota>`。
 - **wcm 部署模板补齐**：`config.deploy.xml` 增 `<Knowledge><PrefetchQuota>50</PrefetchQuota>`、`<SchemaVersion>1</SchemaVersion>`、`<Logging><Level>off</Level></Logging>`、`<ToolLimits />`。
 - 部署管理器套件：模拟服务那条用例现在给 `wcm config` 传 `--yes`，套件的子进程启动也改成重定向标准输入。失败根因：子进程继承了终端输入，`Console.IsInputRedirected` 为假，于是 `wcm config` 弹出交互提问、把一个杂字符 0x01 写进了 `config.xml` → XML 存盘抛错 → 返回码 2。
