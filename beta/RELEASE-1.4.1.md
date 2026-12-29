@@ -10,8 +10,8 @@
 
 | Asset | Platform | SHA-256 |
 |---|---|---|
-| deploy-manager-1.4.1-macos-arm64.tar.gz | macOS arm64 | a15c94066488ee16a5041c345f971f25bb53d9021fa6f6af3369011b56f0e438 |
-| deploy-manager-1.4.1-winx64.tar.gz | Windows x64 | 21ccf85f625741bbe924f1510d1041aaf29c969366b19f869259a8d20b0e86ba |
+| deploy-manager-1.4.1-macos-arm64.tar.gz | macOS arm64 | 0e600a5456a8e7599cb2fcb950c215be8af5f3927403a4ec5a47a22118ff89ea |
+| deploy-manager-1.4.1-winx64.tar.gz | Windows x64 | 7a30b0792ead42a35afa2bd56ddd2b030cd7837ac731323bc34db35485443481 |
 
 **Upgrading?** `dotnet wcm.dll update --target <dir> --yes` keeps workspace / config / key / user extensions.
 
@@ -49,6 +49,7 @@
 ### 5) Version bump and test-suite fix (1.4.1)
 
 - The five places synced 1.4.0.05 → **1.4.1** (`Directory.Build.props`, `DeployManager.cs`, `suite.xml`, `DEPLOY.md / .zh-CN.md / .ja.md`).
+- **Skill-read summary fixed** — reading a SKILL.md through a multi-line `exec` command (the path held in a shell variable) was not counted, so the TUI summary showed no skills; the scanner now reads the whole command block and expands simple `NAME=value` assignments.
 - New **/quota command**: `/quota` shows the per-task knowledge prefetch quota; `/quota <n>` (10~1000) applies now and saves `<Knowledge><PrefetchQuota>` into config.xml.
 - **wcm deploy template filled in**: `config.deploy.xml` now carries `<Knowledge><PrefetchQuota>50</PrefetchQuota>`, `<SchemaVersion>1</SchemaVersion>`, `<Logging><Level>off</Level></Logging>`, `<ToolLimits />` - the optional knobs finally show up in the template.
 - Deploy-manager suite: the mock-provider case now passes `--yes` to `wcm config`, and the suite runner redirects the child's stdin. Root cause of the failure: the child inherited the terminal stdin, `Console.IsInputRedirected` was false, `wcm config` asked interactive questions and wrote a stray 0x01 into `config.xml` → the XML save threw → rc=2.
