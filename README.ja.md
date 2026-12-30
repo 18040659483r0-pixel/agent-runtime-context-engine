@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.4.1
+# Agent Runtime / WhiteBox · 1.4.2
 
-> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.4.1.ja.md](beta/RELEASE-1.4.1.ja.md)
+> English: [README.md](README.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · リリースノート: [RELEASE-1.4.2.ja.md](beta/RELEASE-1.4.2.ja.md)
 
 **「透明・経済的・監査可能」を測定可能な数値として成立させた、単一セッションのエージェントランタイム。**
 
@@ -36,17 +36,17 @@ WB インスタンスは、暗号化されたリモートツールフェイス�
 ---
 
 
-## デプロイ（現行 1.4.1）
+## デプロイ（現行 1.4.2）
 
-Release から **deploy-manager-1.4.1-<platform>.tar.gz** を取得し、次を実行します。
+Release から **deploy-manager-1.4.2-<platform>.tar.gz** を取得し、次を実行します。
 
 2 パッケージ: **macos-arm64** と **winx64** —— OS に合う方を選んでください。
 
 > **以前の beta から更新する場合：** `dotnet wcm.dll setup --target <dir> --update --yes` で `whitebox/workspace` を保持できます。上書きインストールしないでください。
 
 ```bash
-tar -xzf deploy-manager-1.4.1-<platform>.tar.gz
-cd deploy-manager-1.4.1-<platform>
+tar -xzf deploy-manager-1.4.2-<platform>.tar.gz
+cd deploy-manager-1.4.2-<platform>
 dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル -> キー
 ./run.sh                  # Windows は run.cmd
 ```
@@ -56,15 +56,14 @@ dotnet wcm.dll setup      # ディレクトリ -> provider -> 推論レベル ->
 
 ---
 
-## 1.4.1（ベータ）の新機能
+## 1.4.2（ベータ）の新機能
 
-- **知識プリフェッチを再設計** —— 重みの目盛りを全体に ×10（L4 10~50、L3 100~500、L2 1000~5000、L1 10000~50000）。採点は明示的な表明のみ（`[KF] +id -id`、無言は何も変えない）。実行時の基礎プリフェッチはタスク開始時に L4 を最大 8 件先読み。候補は動的（タスク関連 6 ＋ 未評価 1 ＋ 低重みの再試行 1）。配分は 100 に固定。新知識保護と旧知識の救済。プロトコル v141 / v142。
-- **ツールキューの三点修正** —— 実行器はそのターン自身の呼び出しに枠を残す。ゲート差し戻しでもキューは消化を続ける。「続けて」は新しいタスクとして切り直さない。
-- **カスタマイズ境界** —— `ToolLimits` 設定セクション（工場値は実測の最適値、範囲外はエラー）。未知の設定キーはフェイルクローズ。`SchemaVersion` と移行フック。プリフェッチ配分 100 → 50 かつ設定可能。終結提案しきい値 80% → 60% かつ設定可能（プロトコル v143）。ネットワークツールの外向きプロキシ。新規 `docs/CONFIG.md`。
-- **診断ログ** —— `Logging` セクション（`Level` off/error/warn/info、`File`）。既定は空動作（前版とバイト単位で同一）。未知のレベルは設定読み込み時にエラー。
-- **新コマンド `/quota <n>`** —— 現在のタスク別プリフェッチ配分を表示。数値を渡すと即時反映し、`Knowledge.PrefetchQuota` を config.xml に保存。
-- **wcm の配置テンプレートを補完** —— `config.deploy.xml` に `Knowledge.PrefetchQuota` = 50、`SchemaVersion` = 1、`Logging.Level` = off、`ToolLimits` セクションを追加。
-- 全量検証：macOS **1,667 件 0 失敗**（直列；並列は不安定）、TUI2 `--selftest` PASS、`wcm selftest` 17/17、デプロイスイート 22/22、`release-check` 両パッケージ PASS。
+- **ナレッジの重みを作り直し** —— 層ごとの目盛りを十倍に（L4 1~10、L3 10~100、L2 100~1000、L1 1000~10000、刻み幅 1 / 10 / 100 / 1000）；ランタイムはタスクごとに最大 8 件の **L3** ルールを先読み（L4 は `[KN]` で名指し）；重みを変える実行時イベントは二種類だけ（存在したのに読み込まれなかった → 加点／読み込んで従ったのに失敗した → 減点）；台帳は L3 / L2 / L1 の調整前・調整量・調整後を記録；ノード状態（Draft / Active / NeedsReview / Retired）は重みと別に保持；重み 30 未満のルールは修復キューへ。
+- **低重みルールの段階修復** —— 作業パッケージ（`--kn-remediate`）、判定の適用（`--kn-apply-verdict`：書き換え / 廃止 / 保留、まずバックアップし、赤なら全体を巻き戻し、`--kn-batch N` はチェックポイントから再開）、シナリオ用紙（`--kn-simulate`、解答は別ファイルに封じる）、採点（`--kn-score`）。
+- **プロトコル v145** —— 先読みの条項は L3 を指し、L4 は `[KN]` で読み込みます。
+- **名前クォータ** —— `/quota 名前 値` は四つの上限（number-l4、turn-task、idle-task、minute-task）を一枚の表で管理し、利用者と遠隔 AI が共有します。
+- **公開ドキュメントの三言語化** —— 七つのディレクトリの説明書が英語・中国語・日本語の三本に。`wb-cli verify` は「ビルド → 全単体テスト → 画面の自己診断」を一つのコマンドで実行。
+- 全体の検証：macOS **単体テスト 1,700 件、失敗 0**；TUI2 `--selftest` PASS；`wcm selftest` 17/17；デプロイマネージャ套件 22/22；両パッケージの同一性検査 PASS。
 ## 要旨
 
 多くのエージェントランタイムは能力だけを最適化し、三つのことを測りません。モデルが実際に何を見たか、
@@ -313,6 +312,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **ソース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **すべてのリリース**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.4.1-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.1/deploy-manager-1.4.1-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.4.1-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.1/deploy-manager-1.4.1-winx64.tar.gz)
-- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.1/deploy-manager-1.4.1-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.1/deploy-manager-1.4.1-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.4.2-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.4.2-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-winx64.tar.gz)
+- **チェックサム**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-winx64.tar.gz.sha256)
