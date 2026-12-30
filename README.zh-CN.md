@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.4.1
+# Agent Runtime / WhiteBox · 1.4.2
 
-> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.4.1.zh-CN.md](beta/RELEASE-1.4.1.zh-CN.md)
+> English: [README.md](README.md) · 日本語: [README.ja.md](README.ja.md) · 发布说明: [RELEASE-1.4.2.zh-CN.md](beta/RELEASE-1.4.2.zh-CN.md)
 
 **一个把「透明、节省、可审计」做成可比对读数、并且是单会话的 Agent 运行时。**
 
@@ -36,17 +36,17 @@
 ---
 
 
-## 部署（当前 1.4.1）
+## 部署（当前 1.4.2）
 
-从 Release 下载 **deploy-manager-1.4.1-<platform>.tar.gz**，然后：
+从 Release 下载 **deploy-manager-1.4.2-<platform>.tar.gz**，然后：
 
 两个包：**macos-arm64** 与 **winx64** —— 按系统选用。
 
 > **从旧 beta 升级？** 用 `dotnet wcm.dll setup --target <目录> --update --yes` 才能保留 `whitebox/workspace`；不要覆盖安装。
 
 ```bash
-tar -xzf deploy-manager-1.4.1-<platform>.tar.gz
-cd deploy-manager-1.4.1-<platform>
+tar -xzf deploy-manager-1.4.2-<platform>.tar.gz
+cd deploy-manager-1.4.2-<platform>
 dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 ./run.sh                  # Windows 用 run.cmd
 ```
@@ -56,15 +56,14 @@ dotnet wcm.dll setup      # 目录 -> provider -> 思考档 -> 密钥
 
 ---
 
-## 1.4.1（beta）新增
+## 1.4.2（beta）新增
 
-- **知识预取系统重做** —— 权重刻度整体 ×10（L4 10~50、L3 100~500、L2 1000~5000、L1 10000~50000）；计分只认显式表态（`[KF] +id -id`，没表态一律不动）；运行时基础预取在任务开始时先装最多 8 条 L4；候选改为动态（6 条任务相关 + 1 条从未被评价 + 1 条低权重重试）；配额冻结 100；新知识保护与旧知识救援；协议 v141 / v142。
-- **工具队列三修** —— 执行器给本轮自己的调用留位；闸门退回仍消化队列；「继续」不再切新任务。
-- **可定制边界** —— `ToolLimits` 配置节（出厂值实测量得的最优；越界报错）；未知配置键 fail-closed；`SchemaVersion` 与迁移钩子；预取配额 100 → 50 并可配置；收尾提议阈值 80% → 60% 并可配置（协议 v143）；网络工具可配出网代理；新增 `docs/CONFIG.md`。
-- **诊断日志** —— `Logging` 配置段（`Level` off/error/warn/info、`File`）；缺省空跑（与上一版逐字节相同）；级别写错在配置加载时当场报错。
-- **新增 `/quota <n>` 指令** —— 看当前每任务预取配额；带数字当场生效，并把 `Knowledge.PrefetchQuota` 写回 config.xml。
-- **wcm 部署模板补齐** —— `config.deploy.xml` 增 `Knowledge.PrefetchQuota` = 50、`SchemaVersion` = 1、`Logging.Level` = off 与 `ToolLimits` 段。
-- 全量验证：macOS **1,667 条测试 0 失败**（串行；并行跑偶发）；TUI2 `--selftest` PASS；`wcm selftest` 17/17；部署套件 22/22；`release-check` 两包都 PASS。
+- **知识权重重做** —— 每层刻度放宽到十倍（L4 1~10、L3 10~100、L2 100~1000、L1 1000~10000；步长 1 / 10 / 100 / 1000）；运行时每任务预取最多 8 条 **L3** 规则（L4 用 `[KN]` 点名取）；只有两类运行时会改权重（库里明明有却没预取 → 上调；预取了照做仍出错 → 下调）；账本记下 L3 / L2 / L1 的调整前、调整量、调整后；节点状态（Draft / Active / NeedsReview / Retired）与权重分开记；权重低于 30 的规则进修复清单。
+- **低权重规则的分段修复** —— 工作包（`--kn-remediate`）、判决应用（`--kn-apply-verdict`：改写 / 退役 / 暂不改，先备份、校验红整份回滚、`--kn-batch N` 从检查点续跑）、情景考卷（`--kn-simulate`，答案另封一份）、判卷（`--kn-score`）。
+- **协议 v145** —— 预取那一条现在写的是 L3；L4 用 `[KN]` 取。
+- **名字配额** —— `/quota 名字 值` 管四处上限（number-l4、turn-task、idle-task、minute-task），用户与远端 AI 共用一张表。
+- **对外文档三语化** —— 七个目录的说明书现在都有英文、中文、日文三份；`wb-cli verify` 一条命令跑完「编译 → 整套单元测试 → 界面自检」。
+- 整套验证：macOS **1,700 条单元测试，0 失败**；TUI2 `--selftest` PASS；`wcm selftest` 17/17；部署管理器套件 22/22；两个包的同源校验都 PASS。
 ## 摘要
 
 多数 Agent 运行时只优化能力，三件事不被计量：模型到底看到了什么、花了多少、运行时为什么这样做。
@@ -307,6 +306,6 @@ dotnet src/AgentRuntime.Cli/bin/Release/net10.0/AgentRuntime.Cli.dll --kn-check 
 
 - **源码**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **全部发布**：[https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**：[deploy-manager-1.4.1-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.1/deploy-manager-1.4.1-macos-arm64.tar.gz)
-- **Windows x64**：[deploy-manager-1.4.1-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.1/deploy-manager-1.4.1-winx64.tar.gz)
-- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.1/deploy-manager-1.4.1-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.1/deploy-manager-1.4.1-winx64.tar.gz.sha256)
+- **macOS arm64**：[deploy-manager-1.4.2-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-macos-arm64.tar.gz)
+- **Windows x64**：[deploy-manager-1.4.2-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-winx64.tar.gz)
+- **校验和**：[macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-winx64.tar.gz.sha256)
