@@ -1,6 +1,6 @@
-# Agent Runtime / WhiteBox · 1.4.2
+# Agent Runtime / WhiteBox · 1.4.3
 
-> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.4.2.md](beta/RELEASE-1.4.2.md)
+> 日本語: [README.ja.md](README.ja.md) · 中文: [README.zh-CN.md](README.zh-CN.md) · Release notes: [RELEASE-1.4.3.md](beta/RELEASE-1.4.3.md)
 
 **A single-session agent runtime that is transparent, economical and auditable — and can prove it.**
 
@@ -37,17 +37,17 @@ What this does for cross-platform work is hard to overstate: one source change i
 ---
 
 
-## Deployment (current: 1.4.2)
+## Deployment (current: 1.4.3)
 
-Download **deploy-manager-1.4.2-<platform>.tar.gz** from the release, then:
+Download **deploy-manager-1.4.3-<platform>.tar.gz** from the release, then:
 
 Two packages: **macos-arm64** and **winx64** — pick the one matching your OS.
 
 > **Upgrading from an earlier beta?** Use `dotnet wcm.dll setup --target <dir> --update --yes` to keep `whitebox/workspace`; do not overwrite-install.
 
 ```bash
-tar -xzf deploy-manager-1.4.2-<platform>.tar.gz
-cd deploy-manager-1.4.2-<platform>
+tar -xzf deploy-manager-1.4.3-<platform>.tar.gz
+cd deploy-manager-1.4.3-<platform>
 dotnet wcm.dll setup      # dir -> provider -> reasoning -> key
 ./run.sh                  # run.cmd on Windows
 ```
@@ -57,14 +57,17 @@ Guide: [DEPLOY.md](DEPLOY.md) · [中文](DEPLOY.zh-CN.md) · [日本語](DEPLOY
 
 ---
 
-## New in 1.4.2 (beta)
+## New in 1.4.3
 
-- **Knowledge weights rebuilt** — ten-fold per-layer scale (L4 1~10, L3 10~100, L2 100~1000, L1 1000~10000; step 1 / 10 / 100 / 1000); the runtime preloads up to 8 **L3** rules per task (L4 by `[KN]` on demand); only two runtime events move a weight (a rule that existed but was not loaded → up; a rule that was loaded and followed yet failed → down); a ledger records before / delta / after for L3, L2 and L1; node status (Draft / Active / NeedsReview / Retired) is kept separate from weight; a rule below weight 30 goes to the repair queue.
-- **Staged repair of stale rules** — work package (`--kn-remediate`), verdict application (`--kn-apply-verdict`: revise / retire / keep, backs up first, rolls back on red, `--kn-batch N` resumes from a checkpoint), scenario paper (`--kn-simulate`, answers sealed in a separate file), scoring (`--kn-score`).
-- **Protocol v145** — the prefetch clause now states L3; L4 is loaded by `[KN]`.
-- **Name quotas** — `/quota NAME VALUE` manages four caps (number-l4, turn-task, idle-task, minute-task) from one table shared by the user and the remote AI.
-- **Three-language public docs** — seven directories now ship READMEs in English, 中文 and 日本語; `wb-cli verify` runs build → full unit tests → TUI self-test as one command.
-- Full suite: macOS **1,700 tests, 0 failed**; TUI2 `--selftest` PASS; `wcm selftest` 17/17; deploy-manager suite 22/22; `release-check` PASS on both packages.
+- **Prefetch quota is a formula you can tune** — the factory default is 0/0 and grows with the library; quota = `ceil(L3 count × coverage ÷ context tasks)` recomputed by closeout from two `/quota` names (`context-tasks` default 10, `prefetch-coverage` default 50); an explicit `PrefetchQuota` wins over the formula; a library with 1~13 L3 rules still preloads at least 1, and from 14 up the quota stays strictly below 75 % of the L3 count.
+- **Knowledge-tree regrowth** (`--kn-regrow`) — bottom-up abstraction (L4 → L3 → L2 → L1) as an 18-state transaction: fail-closed precheck, per-file verified backup, staging candidate, atomic commit with derived rebuild, whole-run rollback and resume.
+- **Weights re-laid for the live library** (`--kn-weights`, table version 3) with per-layer value-range checks (an old header paired with a new-scale value is refused, not rescaled); initial weight is half of the layer (50 %: 5000 / 500 / 50 / 5); the context view's weight tag shows the percentage inside the layer.
+- **The work board survives the session boundary** — `reset` keeps the white board (R4) and the draft (R5); protocol item 9 amended, text 147 → **148**.
+- **TUI2 and closeout** — copy no longer swallows soft wraps; decision text drawn in deeper teal; closeout's L4 numbering takes "largest id already in the library for that short name + 1" instead of the item's ordinal in the source file.
+- **Test isolation** — `InstanceState.Scoped(root)` overrides the state root for the current call flow only; `SandboxFenceTests` uses its own temporary root.
+- Full suite: macOS **1,711 tests, 0 failed** (two parallel runs); TUI2 `--selftest` PASS; `wcm selftest` 17/17; deploy-manager suite 22/22; `release-check` PASS on both packages.
+
+
 ## Abstract
 
 Most agent runtimes optimise for capability and leave three things unmeasured: what the model was actually
@@ -336,6 +339,6 @@ Code: MIT (see `LICENSE`). Corpus: see `kernel/benchmark/AgentRuntime.Benchmark/
 
 - **Source**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine](https://github.com/18040659483r0-pixel/agent-runtime-context-engine)
 - **All releases**: [https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases)
-- **macOS arm64**: [deploy-manager-1.4.2-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-macos-arm64.tar.gz)
-- **Windows x64**: [deploy-manager-1.4.2-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-winx64.tar.gz)
-- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.2/deploy-manager-1.4.2-winx64.tar.gz.sha256)
+- **macOS arm64**: [deploy-manager-1.4.3-macos-arm64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.3/deploy-manager-1.4.3-macos-arm64.tar.gz)
+- **Windows x64**: [deploy-manager-1.4.3-winx64.tar.gz](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.3/deploy-manager-1.4.3-winx64.tar.gz)
+- **Checksums**: [macOS](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.3/deploy-manager-1.4.3-macos-arm64.tar.gz.sha256) · [Windows](https://github.com/18040659483r0-pixel/agent-runtime-context-engine/releases/download/v1.4.3/deploy-manager-1.4.3-winx64.tar.gz.sha256)
